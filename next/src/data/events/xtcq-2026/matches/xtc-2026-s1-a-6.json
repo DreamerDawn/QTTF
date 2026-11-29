@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-a-6",
+  "number": 6,
+  "order": 6,
+  "players": [
+    "唐近尧",
+    "邹雨岑"
+  ],
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
+  },
+  "winner": "邹雨岑",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 5,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 13,
+        "pointsLost": 15
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 8
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 24,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 38,
+      "pointsLost": 45
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-10",
+    "time": "17:19",
+    "note": null,
+    "pointLog": []
+  }
+}

@@ -45,7 +45,7 @@
       "seed": 4,
       "rank": 4,
       "points": 600,
-      "group": "A组",
+      "group": "B组",
       "tier": "II"
     },
     {
@@ -53,7 +53,7 @@
       "seed": null,
       "rank": 9,
       "points": 175,
-      "group": "A组",
+      "group": "B组",
       "tier": "III"
     },
     {
@@ -61,7 +61,7 @@
       "seed": null,
       "rank": 13,
       "points": 85,
-      "group": "A组",
+      "group": "B组",
       "tier": "IV"
     },
     {
@@ -69,7 +69,7 @@
       "seed": 5,
       "rank": 5,
       "points": 350,
-      "group": "B组",
+      "group": "A组",
       "tier": "II"
     },
     {
@@ -77,7 +77,7 @@
       "seed": 8,
       "rank": 9,
       "points": 175,
-      "group": "B组",
+      "group": "A组",
       "tier": "III"
     },
     {
@@ -85,7 +85,7 @@
       "seed": null,
       "rank": 13,
       "points": 85,
-      "group": "B组",
+      "group": "A组",
       "tier": "IV"
     },
     {
@@ -93,7 +93,7 @@
       "seed": null,
       "rank": 19,
       "points": 0,
-      "group": "B组",
+      "group": "A组",
       "tier": "V"
     },
     {
@@ -143,17 +143,38 @@
             {
               "id": "stage1-a",
               "name": "A组",
-              "matches": []
+              "matches": [
+                "xtc-2026-s1-a-1",
+                "xtc-2026-s1-a-2",
+                "xtc-2026-s1-a-3",
+                "xtc-2026-s1-a-4",
+                "xtc-2026-s1-a-5",
+                "xtc-2026-s1-a-6"
+              ],
+              "advance": 1,
+              "pendingAdvance": 1
             },
             {
               "id": "stage1-b",
               "name": "B组",
-              "matches": []
+              "matches": [
+                "xtc-2026-s1-b-1",
+                "xtc-2026-s1-b-2",
+                "xtc-2026-s1-b-3"
+              ],
+              "advance": 1,
+              "pendingAdvance": 1
             },
             {
               "id": "stage1-c",
               "name": "C组",
-              "matches": []
+              "matches": [
+                "xtc-2026-s1-c-1",
+                "xtc-2026-s1-c-2",
+                "xtc-2026-s1-c-3"
+              ],
+              "advance": 1,
+              "pendingAdvance": 1
             }
           ]
         },

@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-a-2",
+  "number": 2,
+  "order": 2,
+  "players": [
+    "邹雨岑",
+    "肖逸轩"
+  ],
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
+  },
+  "winner": "肖逸轩",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 7,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 22,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 24,
+      "pointsLost": 44
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-11",
+    "time": "17:19",
+    "note": null,
+    "pointLog": []
+  }
+}

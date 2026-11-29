@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-b-1",
+  "number": 1,
+  "order": 1,
+  "players": [
+    "王续成",
+    "赵久龄"
+  ],
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
+  },
+  "winner": "赵久龄",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 10,
+        "pointsLost": 12
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 3,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 20,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 23,
+      "pointsLost": 45
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-10",
+    "time": "16:57",
+    "note": null,
+    "pointLog": []
+  }
+}

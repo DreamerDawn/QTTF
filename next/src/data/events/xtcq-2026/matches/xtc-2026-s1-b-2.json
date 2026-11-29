@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-b-2",
+  "number": 2,
+  "order": 2,
+  "players": [
+    "王续成",
+    "陈子扬"
+  ],
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
+  },
+  "winner": "陈子扬",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 8,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 7,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 13
+      }
+    ],
+    "durationMinutes": 29,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 35,
+      "pointsLost": 46
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-10",
+    "time": "17:50",
+    "note": null,
+    "pointLog": []
+  }
+}

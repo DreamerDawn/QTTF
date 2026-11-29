@@ -27,17 +27,20 @@ function matchCardFor(match, context, onOpen) {
     : createMatchCard(match, context, onOpen);
 }
 
-/** 小组说明文案：按赛制与 `group.advance` / `group.medals` 显示实际出线或名次。 */
+/** 小组说明文案：按赛制与 `group.advance` / `group.medals` / `group.pendingAdvance` 显示实际出线或名次。 */
 function groupHint(group, format) {
   const fixedFormat = format?.type === 'fixed';
   const advance = group.advance;
+  const pending = Number(group.pendingAdvance) || 0;
   const order = fixedFormat ? '按胜局/负局排序' : '按胜场/净胜局/净胜分排序';
   if (Number.isFinite(Number(group.medals)) && Number(group.medals) > 0) {
     return `决出冠亚季军 · ${order}`;
   }
   if (advance === 0) return `循环赛排名 · ${order}`;
   if (Number.isFinite(Number(advance)) && Number(advance) > 0) {
-    return `前 ${Number(advance)} 名晋级 · ${order}`;
+    return pending > 0
+      ? `第 1 名晋级，第 ${Number(advance) + 1} 名晋级待定 · ${order}`
+      : `前 ${Number(advance)} 名晋级 · ${order}`;
   }
   return fixedFormat ? `固定 ${format.games} 局 · ${order}` : `前 2 名晋级 · ${order}`;
 }
@@ -117,8 +120,12 @@ function buildGroupPanel(event, group, index, onOpen, stageId = 'group', format 
     {
       key: 'qualified',
       label: '晋级',
-      render: (row) =>
-        isPlayoff ? '—' : row.qualified ? createBadge(String(row.qualified), 'w') : '—',
+      render: (row) => {
+        if (isPlayoff) return '—';
+        if (!row.qualified) return '—';
+        // 「待定」用虚线徽章，与确定的晋级徽章区分。
+        return createBadge(String(row.qualified), String(row.qualified) === '待定' ? 'empty' : 'w');
+      },
     },
   );
 
@@ -146,7 +153,9 @@ function buildGroupPanel(event, group, index, onOpen, stageId = 'group', format 
         el('div', { class: 'group-rank-row__main' }, [
           el('div', { class: 'group-rank-row__name' }, [
             el('strong', { text: row.name }),
-            !isPlayoff && row.qualified ? createBadge(String(row.qualified), 'w') : null,
+            !isPlayoff && row.qualified
+              ? createBadge(String(row.qualified), String(row.qualified) === '待定' ? 'empty' : 'w')
+              : null,
           ]),
           el('div', { class: 'group-rank-row__meta', text: metaParts.join(' · ') }),
         ]),

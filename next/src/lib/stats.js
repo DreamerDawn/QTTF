@@ -203,7 +203,9 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
   });
 
   const MEDAL_LABELS = ['冠军', '亚军', '季军'];
+  const PENDING_LABELS = ['待定'];
   const medals = Number(options.medals) || 0;
+  const pendingCount = Number(options.pendingAdvance) || 0;
   return ranked.map((player, index) => ({
     ...player,
     position: index + 1,
@@ -213,7 +215,9 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
         ? MEDAL_LABELS[index]
         : advanceCount > 0 && index < advanceCount
           ? '✓'
-          : ''),
+          : pendingCount > 0 && index >= advanceCount && index < advanceCount + pendingCount
+            ? PENDING_LABELS[index - advanceCount] || '待定'
+            : ''),
   }));
 }
 
@@ -252,6 +256,7 @@ export function groupRows(event, group, format = null) {
   return calcGroupRanking(group.matches || [], members, participants, format, {
     advance: group.advance,
     medals: group.medals,
+    pendingAdvance: group.pendingAdvance,
   });
 }
 

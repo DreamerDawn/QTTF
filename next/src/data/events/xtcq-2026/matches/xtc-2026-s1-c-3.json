@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-c-3",
+  "number": 3,
+  "order": 3,
+  "players": [
+    "殳晟欢",
+    "郭东珉"
+  ],
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
+  },
+  "winner": "郭东珉",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 8,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 2,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 23,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 23,
+      "pointsLost": 44
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-16",
+    "time": "17:49",
+    "note": null,
+    "pointLog": []
+  }
+}
