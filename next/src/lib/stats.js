@@ -93,9 +93,27 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
 
   memberNames.forEach(ensure);
 
+  // 弃赛选手参与的全部场次（含其正常完赛的场次）都不计入排名。
+  const retiredPlayers = new Set();
+  matches.forEach((match) => {
+    const status = String(match.status || '').toLowerCase();
+    if (status !== 'default') return;
+    const retired =
+      match.detail?.retired ||
+      (match.players || []).find((name) => name !== match.winner) ||
+      null;
+    if (retired) retiredPlayers.add(retired);
+  });
+
   matches.forEach((match) => {
     const [p1, p2] = match.players || [];
     if (!p1 || !p2) return;
+    // 任一方为弃赛选手 → 该场整体剔除。
+    if (retiredPlayers.has(p1) || retiredPlayers.has(p2)) {
+      if (retiredPlayers.has(p1)) ensure(p1).defaults += 1;
+      if (retiredPlayers.has(p2)) ensure(p2).defaults += 1;
+      return;
+    }
     const player1 = ensure(p1);
     const player2 = ensure(p2);
 
@@ -103,22 +121,6 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
       player1.wins += 1;
       player1.played += 1;
       player1.direct[p2] = 1;
-      return;
-    }
-
-    // 弃赛：双方赛果都不计入排名（胜局、负局、得分、弃赛标记只用于展示），
-    // 胜者不得分，弃赛者不记负场——排除弃赛选手后重新排名。
-    if (match.status === 'default') {
-      const retired =
-        match.detail?.retired ||
-        [p1, p2].find((name) => name !== match.winner) ||
-        null;
-      const loser = retired === p1 ? p1 : p2;
-      const loserRow = ensure(loser);
-      const winnerRow = ensure(match.winner);
-      loserRow.defaults += 1;
-      // 晋级直接判定：胜者标记为已晋级（不计入排名计算）。
-      winnerRow.qualified = winnerRow.qualified || '✓';
       return;
     }
 
