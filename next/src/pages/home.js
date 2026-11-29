@@ -18,6 +18,52 @@ function dotDate(value) {
   return String(value || '').replaceAll('-', '.');
 }
 
+/** 赛事时间统一写法：mm.dd-mm.dd。 */
+function dateRangeTag(event) {
+  const short = (value) => {
+    const matched = String(value || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return matched ? `${matched[1]}.${matched[2]}` : '';
+  };
+  const start = short(event?.meta?.dateRange?.start);
+  const end = short(event?.meta?.dateRange?.end);
+  return start && end ? `${start}-${end}` : '';
+}
+
+/** 已录入场次：统计小组赛与淘汰赛的比赛，按 id 去重。 */
+function recordedMatchCount(event) {
+  const seen = new Set();
+  const stages = [
+    ...(event.stages || []),
+    ...((event.categories || []).flatMap((category) => category.stages || [])),
+  ];
+  stages.forEach((stage) => {
+    const blocks = stage.type === 'group' ? stage.groups : stage.rounds;
+    (blocks || []).forEach((block) => {
+      (block.matches || []).forEach((match) => {
+        const id = typeof match === 'string' ? match : match?.id;
+        if (id) seen.add(id);
+      });
+    });
+  });
+  return seen.size;
+}
+
+/**
+ * 轮播卡片上的元信息。QTTC 用实时数据覆盖静态文案，
+ * 避免首页写着「1 场已录入」而赛事页已经有 13 场。
+ */
+function slideMeta(slide, event) {
+  const items = [...(slide.meta || [])];
+  if (slide.feature !== 'qttc' || !event) return items;
+  const range = dateRangeTag(event);
+  const count = recordedMatchCount(event);
+  return items.map((item) => {
+    if (/^\d{2}\.\d{2}-\d{2}\.\d{2}$/.test(item) && range) return range;
+    if (/场已录入$/.test(item)) return `${count} 场已录入`;
+    return item;
+  });
+}
+
 function card({ title, accent, body, actions, label, index }) {
   return el('article', {
     class: `card feature-card feature-card--${accent}`,
@@ -146,7 +192,7 @@ function renderHome(data, container) {
             el('span', { text: titleTail }),
           ]),
           el('p', { class: 'carousel__desc', text: slide.description }),
-          el('div', { class: 'carousel__qttc-meta' }, (slide.meta || []).map((item) =>
+          el('div', { class: 'carousel__qttc-meta' }, slideMeta(slide, qttc2026Event).map((item) =>
             el('span', { class: 'carousel__qttc-chip', text: item }),
           )),
           el('div', { class: 'carousel__actions' }, [
@@ -253,9 +299,7 @@ function renderHome(data, container) {
     const group = events.groups.find((item) => item.id === event.group);
     const isQttc2026 = event.id === 'qttc-2026';
     const isXtc = event.id === 'xtcf-2026';
-    const start = dotDate(event.meta.dateRange?.start);
-    const end = dotDate(event.meta.dateRange?.end);
-    const rangeTag = start && end ? `${start.slice(5)} — ${end.slice(5)}` : '';
+    const rangeTag = dateRangeTag(event);
     return el('div', { class: `event-mini${isQttc2026 ? ' event-mini--qttc' : ''}` }, [
       el('a', {
         class: 'event-mini__title',
@@ -270,8 +314,8 @@ function renderHome(data, container) {
             ? '档案整理中，稍后开放完整赛果。'
             : group?.description,
       }),
-      isQttc2026
-        ? el('span', { class: 'event-mini__tag', text: '09.11 — 12.04 · 进行中' })
+      isQttc2026 && rangeTag
+        ? el('span', { class: 'event-mini__tag', text: `${rangeTag} · 进行中` })
         : isXtc && rangeTag
           ? el('span', { class: 'event-mini__tag', text: `${rangeTag} · 已结束` })
           : null,

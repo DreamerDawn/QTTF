@@ -166,9 +166,18 @@
   /* QTTC 2026 event theme */
   --qttc26-paper: #f2eee2;
   --qttc26-ink: #18202e;
+  /* 轮播里的 QTTC 卡片底色固定为深绿渐变，文字色不能随主题翻转 */
+  --qttc26-slide-paper: #f2eee2;
   --qttc26-mint: #d7e5dc;
   --qttc26-teal: #2f6d62;
   --qttc26-line: rgba(24, 32, 46, 0.18);
+  /* 小组赛晋级标注：浅蓝=晋级区，蓝灰=晋级待定区 */
+  --qttc26-advance-surface: rgba(56, 132, 255, 0.1);
+  --qttc26-advance-line: rgba(56, 132, 255, 0.24);
+  --qttc26-advance-ink: #1c4fae;
+  --qttc26-pending-surface: rgba(118, 137, 178, 0.1);
+  --qttc26-pending-line: rgba(118, 137, 178, 0.26);
+  --qttc26-pending-ink: #55658a;
   --chart-a: #3f5be8;
   --chart-b: #c06b52;
   --gu-fill: #181e2e;
@@ -351,9 +360,16 @@
     --slide-accent-sunset: #e0a879;
     --qttc26-paper: #111827;
     --qttc26-ink: #eef3ee;
+    --qttc26-slide-paper: #f2eee2;
     --qttc26-mint: #24443d;
     --qttc26-teal: #8ac9b9;
     --qttc26-line: rgba(238, 243, 238, 0.18);
+    --qttc26-advance-surface: rgba(103, 153, 254, 0.16);
+    --qttc26-advance-line: rgba(103, 153, 254, 0.34);
+    --qttc26-advance-ink: #a9c6ff;
+    --qttc26-pending-surface: rgba(150, 168, 200, 0.14);
+    --qttc26-pending-line: rgba(150, 168, 200, 0.3);
+    --qttc26-pending-ink: #b6c3da;
     --chart-a: #82a7ff;
     --chart-b: #e4a08a;
     --gu-fill: #ece6d8;

@@ -143,7 +143,7 @@
   align-items: center;
   gap: clamp(1rem, 4vw, 4rem);
   overflow: hidden;
-  color: var(--qttc26-paper);
+  color: var(--qttc26-slide-paper);
   background:
     radial-gradient(circle at 82% 18%, rgba(138, 201, 185, 0.2), transparent 28%),
     linear-gradient(135deg, #173d34 0%, #2f6d62 58%, #1b4339 100%);
@@ -188,7 +188,7 @@
 }
 
 .carousel__slide--qttc .carousel__title {
-  color: var(--qttc26-paper);
+  color: var(--qttc26-slide-paper);
 }
 
 .carousel__qttc-title {
@@ -227,7 +227,12 @@
 
 .carousel__slide--qttc .carousel__actions .btn {
   color: #173d34;
-  background: var(--qttc26-paper);
+  background: var(--qttc26-slide-paper);
+}
+
+.carousel__slide--qttc .carousel__actions .btn:hover {
+  color: #0f2c25;
+  background: #ffffff;
 }
 
 .hero-carousel:has(.carousel__slide--qttc.is-active) .carousel__dot[aria-current="true"] {
@@ -251,7 +256,7 @@
   letter-spacing: -0.08em;
   line-height: 0.8;
   opacity: 0.2;
-  -webkit-text-stroke: 1px var(--qttc26-paper);
+  -webkit-text-stroke: 1px var(--qttc26-slide-paper);
 }
 
 .carousel__qttc-trophy {
@@ -260,7 +265,7 @@
   width: min(100%, 190px);
   height: auto;
   overflow: visible;
-  --gu-fill: var(--qttc26-paper);
+  --gu-fill: var(--qttc26-slide-paper);
   --gu-rim: #d6b77a;
   --gu-foot: #8ac9b9;
   --gu-light: rgba(255, 255, 255, 0.18);
@@ -3178,6 +3183,86 @@
 .qttc26-standings-points {
   color: var(--accent);
   font-weight: 750;
+}
+
+/* 晋级标注：浅蓝=晋级区，蓝灰=晋级待定区 */
+.qttc26-standings-name {
+  margin-right: 6px;
+}
+
+.qttc26-zone {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.qttc26-zone--advance {
+  border-color: var(--qttc26-advance-line);
+  background: var(--qttc26-advance-surface);
+  color: var(--qttc26-advance-ink);
+}
+
+.qttc26-zone--pending {
+  border-color: var(--qttc26-pending-line);
+  background: var(--qttc26-pending-surface);
+  color: var(--qttc26-pending-ink);
+}
+
+.qttc26-standings-table tbody tr.is-advance td {
+  background: var(--qttc26-advance-surface);
+}
+
+.qttc26-standings-table tbody tr.is-pending td {
+  background: var(--qttc26-pending-surface);
+}
+
+.qttc26-standings-card.is-advance {
+  border-color: var(--qttc26-advance-line);
+  background: var(--qttc26-advance-surface);
+}
+
+.qttc26-standings-card.is-pending {
+  border-color: var(--qttc26-pending-line);
+  background: var(--qttc26-pending-surface);
+}
+
+/* 小组第三竞速榜 */
+.qttc26-race {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+}
+
+.qttc26-race-head {
+  margin-bottom: var(--space-3);
+}
+
+.qttc26-race-title {
+  font-size: var(--text-lg);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.qttc26-race-group {
+  color: var(--text-muted);
+}
+
+.qttc26-race .qttc26-standings-wrap {
+  background: var(--surface);
+}
+
+.qttc26-race-note {
+  margin-top: var(--space-3);
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  line-height: 1.7;
 }
 
 .qttc26-standings-cards {

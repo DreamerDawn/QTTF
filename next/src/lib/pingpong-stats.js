@@ -33,7 +33,6 @@ function newAcc() {
     oppWon: emptySide(),
     oppLost: emptySide(),
     deficit: emptySide(),
-    leadAgainst: emptySide(),
   };
 }
 
@@ -135,7 +134,6 @@ export function analyzeGame(balls, gameNo, winner = null, target = 11) {
       if (behind > maxBehind) maxBehind = behind;
     });
     deficit[winner] = Math.max(0, maxBehind);
-    acc.leadAgainst[winner] = Math.max(0, acc.maxLead[winner]);
   }
 
   return {
@@ -151,7 +149,6 @@ export function analyzeGame(balls, gameNo, winner = null, target = 11) {
     oppWon: acc.oppWon,
     oppLost: acc.oppLost,
     deficit,
-    leadAgainst: acc.leadAgainst,
     winner: winner || null,
     target,
   };
@@ -181,7 +178,6 @@ export function analyzeMatch(pointLog, gameWinners = {}, target = 11) {
       acc[key].B += analysis[key].B;
     });
     maxInto(acc.deficit, analysis.deficit);
-    maxInto(acc.leadAgainst, analysis.leadAgainst);
   });
 
   return {
@@ -214,7 +210,6 @@ export const STAT_ROWS = [
   { key: 'consWon', label: '最大连续得分', hint: '连续得分最大值；全场取各局最大值，不跨局' },
   { key: 'consLost', label: '最大连续失分', hint: '连续失分最大值；全场取各局最大值，不跨局' },
   { key: 'deficit', label: '最大落后翻盘', hint: '仅单局胜方：曾落后的最大分差并最终获胜' },
-  { key: 'leadAgainst', label: '最大领先优势', hint: '单局胜方在该局中曾建立的最大领先分差' },
 ];
 
 export function statValue(stats, key, side) {

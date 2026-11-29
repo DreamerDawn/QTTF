@@ -14,6 +14,17 @@ function dotDate(value) {
   return String(value || '').replaceAll('-', '.');
 }
 
+/** 赛事时间统一写法：mm.dd-mm.dd。 */
+function dateRangeTag(event) {
+  const short = (value) => {
+    const matched = String(value || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return matched ? `${matched[1]}.${matched[2]}` : '';
+  };
+  const start = short(event?.meta?.dateRange?.start);
+  const end = short(event?.meta?.dateRange?.end);
+  return start && end ? `${start}-${end}` : '';
+}
+
 function formatLabel(format) {
   if (!format) return '赛制未设置';
   return format.type === 'fixed' ? `固定 ${format.games} 局` : `BO${format.games}`;
@@ -65,7 +76,7 @@ function hero(event) {
     el('div', { class: 'qttc26-hero__grid' }, [
       el('div', { class: 'qttc26-hero__copy' }, [
         el('a', { class: 'section__hint', href: sitePath('events/'), text: '← 返回赛事总览' }),
-        el('p', { class: 'eyebrow qttc26-hero__eyebrow', text: `${meta.name} · 09 NOV — 04 DEC` }),
+        el('p', { class: 'eyebrow qttc26-hero__eyebrow', text: `${meta.name} · ${dateRangeTag(event) || '日期待定'}` }),
         el('p', { class: 'qttc26-hero__english' }, [
           el('span', { text: 'TWICE THE' }),
           el('br'),
@@ -92,12 +103,11 @@ function hero(event) {
 function facts(event) {
   const meta = event.meta;
   const values = [
-    ['比赛日期', meta.dateRange?.start && meta.dateRange?.end
-      ? `${dotDate(meta.dateRange.start)} — ${dotDate(meta.dateRange.end)}`
-      : '待定'],
+    ['比赛日期', dateRangeTag(event) || '待定'],
     ['比赛场馆', meta.venue || '待定'],
     ['竞赛组别', '单打 / 双打'],
-    ['报名截止', meta.deadline ? dotDate(meta.deadline) : '待定'],
+    // 与「比赛日期」保持同一写法：省略年份，只留 mm.dd。
+    ['报名截止', meta.deadline ? dotDate(meta.deadline).slice(5) : '待定'],
   ];
   return el('section', { class: 'qttc26-facts', 'aria-label': '赛事信息' }, values.map(([label, value]) =>
     el('div', { class: 'qttc26-fact' }, [
@@ -256,6 +266,28 @@ function standingsRows(category, group, format) {
     .map((row, index) => ({ ...row, position: index + 1 }));
 }
 
+/**
+ * 小组赛晋级标注规则（暂定）：
+ * - 单打、双打小组前两名 → 晋级区
+ * - 仅单打的小组第三 → 晋级待定区（与「小组第三竞速榜」配合）
+ */
+function zoneOf(category, position) {
+  if (position <= 2) return 'advance';
+  if (category?.id === 'singles' && position === 3) return 'pending';
+  return null;
+}
+
+function zoneLabel(zone) {
+  if (zone === 'advance') return '晋级区';
+  if (zone === 'pending') return '晋级待定区';
+  return '';
+}
+
+function zoneBadge(zone) {
+  if (!zone) return null;
+  return el('span', { class: `qttc26-zone qttc26-zone--${zone}`, text: zoneLabel(zone) });
+}
+
 function groupStandingsTable(category, group, format) {
   const fixed = format?.type === 'fixed';
   const unit = unitOf(category);
@@ -277,9 +309,14 @@ function groupStandingsTable(category, group, format) {
   const body = el('tbody');
   rows.forEach((row) => {
     const record = fixed ? `${row.wins}–${row.draws}–${row.losses}` : `${row.wins}–${row.losses}`;
+    const zone = zoneOf(category, row.position);
+    const nameCell = el('td', { class: 'qttc26-standings-team' }, [
+      el('span', { class: 'qttc26-standings-name', text: row.name }),
+      zoneBadge(zone),
+    ]);
     const cells = [
       el('td', { class: 'is-number', text: String(row.position) }),
-      el('td', { class: 'qttc26-standings-team', text: row.name }),
+      nameCell,
       el('td', { class: 'qttc26-standings-tier', text: row.tier }),
       el('td', { class: 'is-number', text: String(row.played) }),
       el('td', { class: 'is-number', text: record }),
@@ -297,7 +334,7 @@ function groupStandingsTable(category, group, format) {
         el('td', { class: 'is-number qttc26-standings-points', text: String(row.tablePoints) }),
       );
     }
-    body.append(el('tr', {}, cells));
+    body.append(el('tr', { class: zone ? `is-${zone}` : null }, cells));
   });
   table.append(body);
   wrap.append(table);
@@ -306,13 +343,15 @@ function groupStandingsTable(category, group, format) {
   rows.forEach((row) => {
     const record = fixed ? `${row.wins}–${row.draws}–${row.losses}` : `${row.wins}–${row.losses}`;
     const meta = `${row.played}场 · ${record} · 局${row.gamesFor}–${row.gamesAgainst} · 分${row.pointsFor}–${row.pointsAgainst}`;
+    const zone = zoneOf(category, row.position);
     cards.append(
-      el('div', { class: 'qttc26-standings-card' }, [
+      el('div', { class: `qttc26-standings-card${zone ? ` is-${zone}` : ''}` }, [
         el('span', { class: 'qttc26-standings-card__rank', text: String(row.position) }),
         el('div', { class: 'qttc26-standings-card__main' }, [
           el('div', { class: 'qttc26-standings-card__name' }, [
             el('strong', { text: row.name }),
             el('span', { class: 'qttc26-standings-card__tier', text: `${row.tier}档` }),
+            zoneBadge(zone),
           ]),
           el('p', { class: 'qttc26-standings-card__meta', text: meta }),
         ]),
@@ -325,6 +364,110 @@ function groupStandingsTable(category, group, format) {
   });
   wrap.append(cards);
   return wrap;
+}
+
+/**
+ * 小组第三竞速榜（仅单打）。
+ *
+ * 数据口径：只收录「组内全部选手都已出赛」的小组第三，避免未开赛的
+ * 小组因为 0 分被排到榜尾、看起来像已经失去机会。
+ * 排序：小组积分 → 净胜局 → 净胜分；前两名暂列晋级区。
+ */
+function thirdPlaceRace(category, groups, format) {
+  const entries = [];
+  groups.forEach((group) => {
+    const rows = standingsRows(category, group, format);
+    if (!rows.length) return;
+    if (!rows.every((row) => row.played > 0)) return;
+    const third = rows.find((row) => row.position === 3);
+    if (!third) return;
+    entries.push({ ...third, groupName: group.name });
+  });
+  if (!entries.length) return null;
+
+  const signed = (value) => (value >= 0 ? `+${value}` : String(value));
+  const sorted = [...entries].sort(
+    (a, b) =>
+      b.tablePoints - a.tablePoints
+      || b.gameDiff - a.gameDiff
+      || b.pointDiff - a.pointDiff
+      || a.groupName.localeCompare(b.groupName, 'zh-Hans-CN'),
+  );
+
+  const section = el('section', {
+    class: 'qttc26-race',
+    'aria-labelledby': 'qttc26-race-title',
+  });
+  section.append(
+    el('div', { class: 'qttc26-race-head' }, [
+      el('div', {}, [
+        el('h3', { class: 'qttc26-race-title', id: 'qttc26-race-title', text: '小组第三竞速榜' }),
+        el('p', { class: 'section__hint', text: `${sorted.length} 个小组可比较` }),
+      ]),
+    ]),
+  );
+
+  const wrap = el('div', { class: 'qttc26-standings-wrap' });
+  const table = el('table', { class: 'qttc26-standings-table', 'aria-label': '小组第三竞速榜' });
+  const head = el('tr');
+  ['名次', '选手', '小组', '积分', '胜–负', '胜局–负局', '净胜（局/分）'].forEach((label) => {
+    head.append(el('th', { scope: 'col', text: label }));
+  });
+  table.append(el('thead', {}, [head]));
+
+  const body = el('tbody');
+  sorted.forEach((row, index) => {
+    const rank = index + 1;
+    const zone = rank <= 2 ? 'advance' : null;
+    body.append(
+      el('tr', { class: zone ? `is-${zone}` : null }, [
+        el('td', { class: 'is-number', text: String(rank) }),
+        el('td', { class: 'qttc26-standings-team' }, [
+          el('span', { class: 'qttc26-standings-name', text: row.name }),
+          zoneBadge(zone),
+        ]),
+        el('td', { class: 'qttc26-race-group', text: row.groupName }),
+        el('td', { class: 'is-number qttc26-standings-points', text: String(row.tablePoints) }),
+        el('td', { class: 'is-number', text: `${row.wins}–${row.losses}` }),
+        el('td', { class: 'is-number', text: `${row.gamesFor}–${row.gamesAgainst}` }),
+        el('td', { class: 'is-number', text: `${signed(row.gameDiff)} / ${signed(row.pointDiff)}` }),
+      ]),
+    );
+  });
+  table.append(body);
+  wrap.append(table);
+
+  const cards = el('div', { class: 'qttc26-standings-cards' });
+  sorted.forEach((row, index) => {
+    const rank = index + 1;
+    const zone = rank <= 2 ? 'advance' : null;
+    cards.append(
+      el('div', { class: `qttc26-standings-card${zone ? ` is-${zone}` : ''}` }, [
+        el('span', { class: 'qttc26-standings-card__rank', text: String(rank) }),
+        el('div', { class: 'qttc26-standings-card__main' }, [
+          el('div', { class: 'qttc26-standings-card__name' }, [
+            el('strong', { text: row.name }),
+            el('span', { class: 'qttc26-standings-card__tier', text: row.groupName }),
+            zoneBadge(zone),
+          ]),
+          el('p', {
+            class: 'qttc26-standings-card__meta',
+            text: `${row.wins}胜${row.losses}负 · 局${row.gamesFor}–${row.gamesAgainst} · 净胜${signed(row.gameDiff)}局/${signed(row.pointDiff)}分`,
+          }),
+        ]),
+        el('span', { class: 'qttc26-standings-card__points', text: `${row.tablePoints} 分` }),
+      ]),
+    );
+  });
+  wrap.append(cards);
+  section.append(wrap);
+  section.append(
+    el('p', {
+      class: 'qttc26-race-note',
+      text: '仅统计小组内三名选手均已出赛的小组；按小组积分、净胜局、净胜分排序。前两名为暂定晋级区，全部小组赛结束后以最终排名为准。',
+    }),
+  );
+  return section;
 }
 
 /** 尚无比赛的小组：直接展示签表名单，不显示全 0 的积分榜。 */
@@ -446,6 +589,12 @@ function groupStageContent(category, event, onOpen) {
   });
 
   stack.append(el('div', { class: 'qttc26-group-tabs' }, [tabs.element]), ...panels);
+
+  // 单打才有「小组第三竞速榜」：双打小组第三不参与单打晋级。
+  if (category.id === 'singles') {
+    const race = thirdPlaceRace(category, groups, format);
+    if (race) stack.append(race);
+  }
   return stack;
 }
 
