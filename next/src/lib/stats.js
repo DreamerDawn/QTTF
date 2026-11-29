@@ -106,32 +106,19 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
       return;
     }
 
-    // 弃赛：按 0–3 计入，对手得 1 胜 + 3 胜局，弃赛者得 1 负 + 0 胜局。
+    // 弃赛：双方赛果都不计入排名（胜局、负局、得分、弃赛标记只用于展示），
+    // 胜者不得分，弃赛者不记负场——排除弃赛选手后重新排名。
     if (match.status === 'default') {
       const retired =
         match.detail?.retired ||
         [p1, p2].find((name) => name !== match.winner) ||
         null;
-      const opponent = retired === p1 ? p2 : p1;
       const loser = retired === p1 ? p1 : p2;
       const loserRow = ensure(loser);
-      const winnerRow = ensure(opponent);
-      const gamesWon = Number(match.score?.gamesWon) || 0;
-      const gamesLost = Number(match.score?.gamesLost) || 0;
-      const winnerGames = retired === p1 ? gamesLost : gamesWon;
-      const loserGames = retired === p1 ? gamesWon : gamesLost;
-      loserRow.played += 1;
-      winnerRow.played += 1;
-      loserRow.losses += 1;
-      winnerRow.wins += 1;
+      const winnerRow = ensure(match.winner);
       loserRow.defaults += 1;
-      loserRow.setsFor += loserGames;
-      loserRow.setsAgainst += winnerGames;
-      winnerRow.setsFor += winnerGames;
-      winnerRow.setsAgainst += loserGames;
-      winnerRow.direct[loser] = (winnerRow.direct[loser] || 0) + 1;
-      loserRow.setDiff = loserRow.setsFor - loserRow.setsAgainst;
-      winnerRow.setDiff = winnerRow.setsFor - winnerRow.setsAgainst;
+      // 晋级直接判定：胜者标记为已晋级（不计入排名计算）。
+      winnerRow.qualified = winnerRow.qualified || '✓';
       return;
     }
 
@@ -177,8 +164,11 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
     player2.direct[p1] = (player2.direct[p1] || 0) + (match.winner === p2 ? 1 : 0);
   });
 
+  // 排名只基于有效赛果；有弃赛记录的选手沉底，
+  // 其余选手在剩余有效比赛内正常排序。
   const ranked = Array.from(players.values()).sort((a, b) => {
-    // 弃赛场次少者优先，避免弃赛选手靠“少打”排到前面。
+    // 弃赛选手固定排末位；弃赛多者优先于弃赛少者（同为末位区间时）。
+    if ((a.defaults > 0) !== (b.defaults > 0)) return a.defaults > 0 ? 1 : -1;
     if (a.defaults !== b.defaults) return a.defaults - b.defaults;
     if (fixedFormat) {
       if (b.setsFor !== a.setsFor) return b.setsFor - a.setsFor;
