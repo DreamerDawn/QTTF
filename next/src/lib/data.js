@@ -16,6 +16,14 @@ const matchModules = import.meta.glob('../data/events/*/matches/*.json', {
   eager: true,
   import: 'default',
 });
+const leagueRoundModules = import.meta.glob('../data/leagues/*/rounds.json', {
+  eager: true,
+  import: 'default',
+});
+const leagueMatchModules = import.meta.glob('../data/leagues/*/matches/*.json', {
+  eager: true,
+  import: 'default',
+});
 
 const cache = {
   events: null,
@@ -83,9 +91,64 @@ export async function loadEvents() {
   return cache.events;
 }
 
+/** 把拆分的轮次文件与比赛文件合并回联赛对象，得到 league.rounds。 */
+function hydrateLeague(league, roundModule, matchMap) {
+  const inline = (league.matchweeks || []).map((week, index) => ({
+    id: week.id || `week-${index}`,
+    label: week.label,
+    date: week.date ?? null,
+    matches: week.matches || [],
+  }));
+
+  const raw = roundModule?.rounds;
+  const rounds = Array.isArray(raw) && raw.length
+    ? raw.map((round) => ({
+      ...round,
+      matches: (round.matches || []).map((matchId) => {
+        const match = matchMap.get(matchId);
+        if (!match) {
+          throw new Error(`联赛 ${league.id} 缺少比赛文件：${matchId}`);
+        }
+        return match;
+      }),
+    }))
+    : inline;
+
+  const roster = (league.standings || []).map((row) => row.team).filter(Boolean);
+
+  return {
+    ...league,
+    rounds,
+    roster,
+    // 逐场数据是否就位：决定展示计算值还是手填快照
+    hasMatchData: rounds.some((round) => (round.matches || []).some((match) => match?.id)),
+  };
+}
+
 export async function loadLeagues() {
   if (!cache.leagues) {
-    cache.leagues = import('../data/leagues.json').then((module) => module.default);
+    cache.leagues = import('../data/leagues.json').then((module) => {
+      const matchMap = new Map();
+      Object.entries(leagueMatchModules).forEach(([file, match]) => {
+        if (!match?.id) return;
+        if (matchMap.has(match.id)) {
+          throw new Error(`联赛比赛 id 重复：${match.id}（${file}）`);
+        }
+        matchMap.set(match.id, match);
+      });
+
+      const roundByLeague = new Map();
+      Object.entries(leagueRoundModules).forEach(([file, payload]) => {
+        const matched = file.match(/\/data\/leagues\/([^/]+)\/rounds\.json$/);
+        if (matched) roundByLeague.set(matched[1], payload);
+      });
+
+      return {
+        ...module.default,
+        leagues: (module.default.leagues || []).map((league) =>
+          hydrateLeague(league, roundByLeague.get(league.id), matchMap)),
+      };
+    });
   }
   return cache.leagues;
 }

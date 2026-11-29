@@ -9,20 +9,63 @@ import { el } from '../lib/dom.js';
 import { currentPath, sitePath } from '../lib/router.js';
 import { findLeagueByRoute, loadLeagues } from '../lib/data.js';
 import { buildZoneAwareRows, zoneLegend } from '../lib/zones.js';
+import {
+  LEAGUE_GAMES,
+  LEAGUE_POINTS,
+  computeLeagueStandings,
+  isCountedMatch,
+  summarizeMatches,
+} from '../lib/league-standings.js';
 
-const SORTABLE = new Set(['rank', 'points', 'gamesWon', 'gameDifference']);
+const SORTABLE = new Set(['rank', 'points', 'gamesWon', 'gameDifference', 'pointDifference']);
+
+/** 手填快照行缺少的字段补 0，保证排序与渲染口径一致。 */
+function normalizeSnapshot(row) {
+  return {
+    ...row,
+    pointDifference: Number.isFinite(row.pointDifference) ? row.pointDifference : null,
+    tied: false,
+  };
+}
+
+function leagueMatches(league) {
+  return (league.rounds || []).flatMap((round) => round.matches || []);
+}
 
 function renderLeague(league, container) {
+  const matches = leagueMatches(league);
+  const summary = summarizeMatches(matches);
+  const computed = league.hasMatchData
+    ? computeLeagueStandings({
+      matches,
+      roster: league.roster || [],
+      points: LEAGUE_POINTS,
+      formLength: league.formLength,
+    })
+    : [];
+
+  // 逐场数据未就位时回退到手填快照，并明确标注，避免看起来像计算值。
+  const isSnapshot = computed.length === 0;
+  const rows = isSnapshot
+    ? (league.standings || []).map(normalizeSnapshot)
+    : computed;
+
   const formLength = Math.max(
     Number(league.formLength) || 3,
-    ...league.standings.map((row) => (Array.isArray(row.lastN) ? row.lastN.length : 0)),
+    ...rows.map((row) => (Array.isArray(row.lastN) ? row.lastN.length : 0)),
+    0,
   );
-  const originalOrder = [...league.standings].sort((a, b) => (a.rank || 0) - (b.rank || 0));
+  const originalOrder = [...rows].sort((a, b) => (a.rank || 0) - (b.rank || 0));
+
   const state = {
     data: originalOrder.slice(),
     sort: { key: null, dir: 1 },
     query: '',
   };
+
+  const dataBadge = isSnapshot
+    ? createBadge('手填快照', 'empty')
+    : createBadge(`${summary.total} 场已录入`, 'w');
 
   const header = el('section', { class: 'league-hero' }, [
     el('div', {}, [
@@ -32,7 +75,8 @@ function renderLeague(league, container) {
       el('div', { class: 'league-hero__meta' }, [
         createBadge(league.round || '轮次待定', 'info'),
         createBadge(`更新：${league.lastUpdated || '—'}`, 'empty'),
-        createBadge(league.format || '赛制待定', 'empty'),
+        createBadge(`常规赛固定 ${LEAGUE_GAMES} 局`, 'empty'),
+        dataBadge,
       ]),
     ]),
     el('div', { class: 'stack stack--tight' }, [
@@ -50,11 +94,15 @@ function renderLeague(league, container) {
     ]),
   ]);
 
+  const standingsHint = isSnapshot
+    ? '当前显示手填快照。逐场比赛录入后，本表将由比赛结果实时计算，快照仅用于校对。'
+    : `由 ${summary.finished} 场已完赛结果实时计算 · 胜 ${LEAGUE_POINTS.win} 分、平 ${LEAGUE_POINTS.draw} 分、负 ${LEAGUE_POINTS.loss} 分`;
+
   const search = el('input', {
     type: 'search',
     id: 'league-search',
-    placeholder: '搜索队伍…',
-    'aria-label': '搜索队伍',
+    placeholder: '搜索选手…',
+    'aria-label': '搜索选手',
     autocomplete: 'off',
   });
   const count = el('p', { class: 'section__hint', id: 'league-count' });
@@ -67,8 +115,11 @@ function renderLeague(league, container) {
   ]);
 
   const tableMount = el('div', { class: 'table-card league-table-mount' });
-  const empty = emptyState({ title: '没有匹配的队伍', text: '试试更短的关键词。' });
+  const empty = emptyState({ title: '没有匹配的选手', text: '试试更短的关键词。' });
   empty.hidden = true;
+
+  // 手填快照没有逐局小分，净胜分整列未知时直接不显示，避免满屏「—」。
+  const hasPointDiff = rows.some((row) => Number.isFinite(row.pointDifference));
 
   const columns = [
     {
@@ -84,11 +135,15 @@ function renderLeague(league, container) {
     },
     {
       key: 'team',
-      label: '队伍',
+      label: '选手',
       className: 'team-cell',
-      render: (row) => row.team || '—',
+      render: (row) =>
+        el('span', { class: 'league-team' }, [
+          el('span', { class: 'league-team__name', text: row.team || '—' }),
+          row.tied ? el('span', { class: 'league-tied', text: '需附加赛' }) : null,
+        ]),
     },
-    { key: 'matches', label: '场次', className: 'is-number', render: (row) => String(row.matches ?? '—') },
+    { key: 'matches', label: '场次', className: 'is-number', render: (row) => String(row.matches ?? row.played ?? '—') },
     { key: 'wins', label: '胜', className: 'is-number', render: (row) => String(row.wins ?? '—') },
     { key: 'draws', label: '平', className: 'is-number', render: (row) => String(row.draws ?? '—') },
     { key: 'losses', label: '负', className: 'is-number', render: (row) => String(row.losses ?? '—') },
@@ -110,8 +165,17 @@ function renderLeague(league, container) {
       label: '净胜局',
       className: 'is-number',
       sortable: true,
-      render: (row) => String(row.gameDifference ?? '—'),
+      render: (row) => formatDiff(row.gameDifference),
     },
+    ...(hasPointDiff
+      ? [{
+        key: 'pointDifference',
+        label: '净胜分',
+        className: 'is-number',
+        sortable: true,
+        render: (row) => formatDiff(row.pointDifference),
+      }]
+      : []),
     {
       key: 'points',
       label: '积分',
@@ -133,8 +197,8 @@ function renderLeague(league, container) {
       ? state.data.filter((row) => String(row.team || '').toLowerCase().includes(query))
       : state.data.slice();
     count.textContent = query
-      ? `显示 ${filtered.length} / ${state.data.length} 支队伍`
-      : `共 ${state.data.length} 支队伍`;
+      ? `显示 ${filtered.length} / ${state.data.length} 人`
+      : `共 ${state.data.length} 人`;
 
     if (filtered.length === 0) {
       tableMount.replaceChildren(empty);
@@ -185,45 +249,66 @@ function renderLeague(league, container) {
   });
   draw();
 
-  const matchweeks = (league.matchweeks || []).filter(
-    (week) => Array.isArray(week.matches) && week.matches.length > 0,
+  const standingsSection = el('section', {
+    class: 'section league-standings',
+    'aria-labelledby': 'league-standings-title',
+  }, [
+    el('div', { class: 'section__header' }, [
+      el('div', {}, [
+        el('p', { class: 'eyebrow', text: 'Standings' }),
+        el('h2', { class: 'section__title', id: 'league-standings-title', text: '积分榜' }),
+      ]),
+      el('p', { class: 'section__hint', text: standingsHint }),
+    ]),
+    toolbar,
+    tableMount,
+  ]);
+
+  // ---- 逐周赛程与赛况 ----
+  const rounds = (league.rounds || []).filter(
+    (round) => Array.isArray(round.matches) && round.matches.length > 0,
   );
-  const matchweekSection = el('section', {
+  const scheduleSection = el('section', {
     class: 'section league-matchweeks',
     'aria-labelledby': 'league-matchweeks-title',
   });
-  matchweekSection.append(
+  scheduleSection.append(
     el('div', { class: 'section__header' }, [
-      el('h2', {
-        class: 'section__title',
-        id: 'league-matchweeks-title',
-        text: '每周赛况',
-      }),
+      el('div', {}, [
+        el('p', { class: 'eyebrow', text: 'Schedule & Results' }),
+        el('h2', {
+          class: 'section__title',
+          id: 'league-matchweeks-title',
+          text: '逐周赛程与赛况',
+        }),
+      ]),
       el('p', {
         class: 'section__hint',
-        text: matchweeks.length
-          ? `${matchweeks.length} 个比赛周 · ${matchweeks.reduce((sum, week) => sum + week.matches.length, 0)} 场比赛`
-          : '逐场比分待录入',
+        text: rounds.length
+          ? `${rounds.length} 轮 · ${summary.total} 场 · 已完成 ${summary.finished} 场`
+          : '赛程与比分待录入',
       }),
     ]),
   );
 
-  if (matchweeks.length === 0) {
-    matchweekSection.append(
+  if (rounds.length === 0) {
+    scheduleSection.append(
       emptyState({
-        title: '赛况数据待录入',
-        text: '联赛逐场比分将通过后台“联赛积分榜 → 每周赛况”录入，录入后会自动出现在这里。',
+        title: '赛程数据待录入',
+        text: '逐场赛程与比分录入后，将按轮次显示比赛卡片，并自动重算上方积分榜。',
       }),
     );
   } else {
     const grid = el('div', { class: 'match-grid' });
-    const renderWeek = (weekId) => {
-      const selected = weekId === 'all' ? matchweeks : matchweeks.filter((week, index) => `week-${index}` === weekId);
-      const cards = selected.flatMap((week) =>
-        week.matches.map((match) =>
+    const renderRound = (roundId) => {
+      const selected = roundId === 'all'
+        ? rounds
+        : rounds.filter((round) => round.id === roundId);
+      const cards = selected.flatMap((round) =>
+        (round.matches || []).map((match) =>
           createMatchCard(
             match,
-            { stageName: league.shortName, roundName: week.label, date: week.date },
+            { stageName: league.shortName, roundName: round.label, date: round.date },
             (item, context) => openMatchDialog(item, context),
           ),
         ),
@@ -233,14 +318,14 @@ function renderLeague(league, container) {
     const tabs = createTabs({
       items: [
         { id: 'all', label: '全部' },
-        ...matchweeks.map((week, index) => ({ id: `week-${index}`, label: week.label })),
+        ...rounds.map((round) => ({ id: round.id, label: round.label })),
       ],
       initial: 'all',
-      label: '联赛周次切换',
-      onChange: renderWeek,
+      label: '联赛轮次切换',
+      onChange: renderRound,
     });
-    matchweekSection.append(tabs.element, grid);
-    renderWeek('all');
+    scheduleSection.append(tabs.element, grid);
+    renderRound('all');
   }
 
   const notes = el('section', { class: 'section' }, [
@@ -252,7 +337,13 @@ function renderLeague(league, container) {
   ]);
 
   setPageTitle(league.shortName);
-  container.replaceChildren(header, toolbar, tableMount, matchweekSection, notes);
+  container.replaceChildren(header, standingsSection, scheduleSection, notes);
+}
+
+function formatDiff(value) {
+  if (!Number.isFinite(Number(value))) return '—';
+  const number = Number(value);
+  return number >= 0 ? `+${number}` : String(number);
 }
 
 async function main() {

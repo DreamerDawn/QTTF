@@ -1412,6 +1412,47 @@
   min-width: 118px;
 }
 
+.league-standings .section__header,
+.league-matchweeks .section__header {
+  align-items: end;
+}
+
+/* 选手名 + 「需附加赛」标记 */
+.league-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.league-team__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league-tied {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-subtle);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* 积分列与净胜列对齐更紧凑 */
+.league-table .is-points {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.league-table tbody td.is-number {
+  font-variant-numeric: tabular-nums;
+}
+
 /* =========================================================
    Rankings
    ========================================================= */

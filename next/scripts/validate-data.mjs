@@ -10,9 +10,10 @@
  *
  * 用 node scripts/validate-data.mjs 运行；有 error 时退出码为 1。
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEAGUE_GAMES, computeLeagueStandings } from '../src/lib/league-standings.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 const warnings = [];
@@ -537,6 +538,138 @@ if (leaguesData) {
           assert(finiteNumber(set.pointsWon), `${mLabel}.sets[${index}]: pointsWon 必须为数字`);
           assert(finiteNumber(set.pointsLost), `${mLabel}.sets[${index}]: pointsLost 必须为数字`);
         });
+      }
+    }
+  }
+
+  validateLeagueSplitFiles(leagues);
+}
+
+/**
+ * 联赛逐场数据：rounds.json + matches/*.json。
+ *
+ * 常规赛固定 4 局（3–1 / 4–0 分胜负，2–2 为平局）。校验还会用计算器
+ * 重算一遍，与手填快照比对，不一致只提示——因为快照可能包含尚未录入的场次。
+ */
+function validateLeagueSplitFiles(leagues) {
+  const globalIds = new Set();
+  for (const league of leagues) {
+    const label = `leagues.${league.id || '(no-id)'}`;
+    const dir = `src/data/leagues/${league.id}`;
+    const roundsPath = `${dir}/rounds.json`;
+    if (!existsSync(resolve(root, roundsPath))) {
+      warn(false, `${label}: 缺少 ${roundsPath}`);
+      continue;
+    }
+
+    const payload = readJson(roundsPath);
+    if (!payload) continue;
+    assert(payload.leagueId === league.id, `${roundsPath}: leagueId 与目录名不一致`);
+    const rounds = payload.rounds || [];
+    uniqueBy(rounds, 'id', `${roundsPath}.rounds`);
+
+    const matchFiles = new Map();
+    const matchDir = resolve(root, dir, 'matches');
+    if (existsSync(matchDir)) {
+      for (const file of readdirSync(matchDir)) {
+        if (!file.endsWith('.json')) continue;
+        const match = readJson(`${dir}/matches/${file}`);
+        if (!match) continue;
+        const expected = file.replace(/\.json$/, '');
+        assert(match.id === expected, `${dir}/matches/${file}: id 必须与文件名一致`);
+        assert(!matchFiles.has(match.id), `${dir}/matches/${file}: 比赛 id 重复`);
+        assert(!globalIds.has(match.id), `${dir}/matches/${file}: 比赛 id 跨联赛重复 — ${match.id}`);
+        globalIds.add(match.id);
+        matchFiles.set(match.id, match);
+      }
+    }
+
+    const roster = new Set((league.standings || []).map((row) => row.team));
+    const used = new Set();
+
+    for (const round of rounds) {
+      const rLabel = `${roundsPath}.rounds.${round.id || '(no-id)'}`;
+      assert(round.label, `${rLabel}: 缺少 label`);
+      assert(
+        round.date === null || round.date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(round.date),
+        `${rLabel}: date 必须为 YYYY-MM-DD 或 null`,
+      );
+      assert(Array.isArray(round.matches), `${rLabel}: matches 必须为数组`);
+      for (const matchId of round.matches || []) {
+        assert(matchFiles.has(matchId), `${rLabel}: 引用了不存在的比赛 ${matchId}`);
+        assert(!used.has(matchId), `${rLabel}: 比赛 ${matchId} 被多个轮次引用`);
+        used.add(matchId);
+      }
+    }
+
+    for (const [id, match] of matchFiles) {
+      const mLabel = `${dir}/matches/${id}`;
+      assert(used.has(id), `${mLabel}: 未被任何轮次引用`);
+      assert(Array.isArray(match.players) && match.players.length === 2, `${mLabel}: players 必须为 2 人`);
+      for (const player of match.players || []) {
+        assert(roster.has(player), `${mLabel}: 选手 ${player} 不在积分榜名单内`);
+      }
+      assert(
+        ['completed', 'draw', 'bye', 'default', 'cancelled', 'scheduled', 'unknown'].includes(match.status),
+        `${mLabel}: status 非法`,
+      );
+      assert(Array.isArray(match.detail?.sets), `${mLabel}: detail.sets 必须为数组`);
+      if (match.detail?.time) {
+        assert(/^([01]\d|2[0-3]):[0-5]\d$/.test(match.detail.time), `${mLabel}: detail.time 必须为 HH:MM`);
+      }
+
+      const status = String(match.status || '').toLowerCase();
+      if (status === 'completed' || status === 'draw') {
+        const won = match.score?.gamesWon;
+        const lost = match.score?.gamesLost;
+        assert(finiteNumber(won) && finiteNumber(lost), `${mLabel}: 已完赛缺少 score`);
+        if (finiteNumber(won) && finiteNumber(lost)) {
+          assert(
+            won + lost === LEAGUE_GAMES,
+            `${mLabel}: 常规赛必须打满 ${LEAGUE_GAMES} 局（当前 ${won}+${lost}）`,
+          );
+          if (won === lost) {
+            assert(status === 'draw', `${mLabel}: 平局必须使用 status:"draw"`);
+            assert(match.winner === null, `${mLabel}: 平局 winner 必须为 null`);
+          } else {
+            assert(status === 'completed', `${mLabel}: 非平局 status 必须为 completed`);
+            assert(
+              match.winner && match.players.includes(match.winner),
+              `${mLabel}: winner 必须是参赛选手之一`,
+            );
+          }
+        }
+      }
+      (match.detail?.sets || []).forEach((set, index) => {
+        assert(finiteNumber(set.pointsWon), `${mLabel}.sets[${index}]: pointsWon 必须为数字`);
+        assert(finiteNumber(set.pointsLost), `${mLabel}.sets[${index}]: pointsLost 必须为数字`);
+      });
+    }
+
+    // 用同一份计算器重算，与手填快照比对（快照可能含未录入场次，故只提示）。
+    if (matchFiles.size === 0) continue;
+    const hydrated = rounds.flatMap((round) =>
+      (round.matches || []).map((matchId) => matchFiles.get(matchId)).filter(Boolean));
+    const computed = computeLeagueStandings({
+      matches: hydrated,
+      roster: [...roster],
+      formLength: league.formLength,
+    });
+    const baseline = new Map((league.standings || []).map((row) => [row.team, row]));
+    for (const row of computed) {
+      const snapshot = baseline.get(row.team);
+      if (!snapshot) continue;
+      const diff = [
+        finiteNumber(snapshot.matches) && snapshot.matches !== row.played ? '场次' : null,
+        finiteNumber(snapshot.wins) && snapshot.wins !== row.wins ? '胜' : null,
+        finiteNumber(snapshot.draws) && snapshot.draws !== row.draws ? '平' : null,
+        finiteNumber(snapshot.losses) && snapshot.losses !== row.losses ? '负' : null,
+        finiteNumber(snapshot.gamesWon) && snapshot.gamesWon !== row.gamesWon ? '胜局' : null,
+        finiteNumber(snapshot.gamesLost) && snapshot.gamesLost !== row.gamesLost ? '负局' : null,
+        finiteNumber(snapshot.points) && snapshot.points !== row.points ? '积分' : null,
+      ].filter(Boolean);
+      if (diff.length) {
+        warn(false, `${label}.standings.${row.team}: 与逐场计算结果不一致（${diff.join('、')}）`);
       }
     }
   }

@@ -336,6 +336,7 @@
         "gamesWon": { "type": "integer", "minimum": 0 },
         "gamesLost": { "type": "integer", "minimum": 0 },
         "gameDifference": { "type": "integer" },
+        "pointDifference": { "type": ["integer", "null"] },
         "points": { "type": "integer", "minimum": 0 },
         "lastN": {
           "type": "array",

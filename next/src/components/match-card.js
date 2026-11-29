@@ -123,9 +123,10 @@ export function createMatchCard(match, context, onOpen) {
   ]);
 
   card.append(top, meta, boardWrap, note, footer);
-  card.setAttribute(
-    'aria-label',
-    `${p1} 对 ${p2}，${draw ? '平局' : `胜者 ${winner || '未记录'}，比分 ${formatScore(match.score)}`}，${statusLabel(match.status)}`,
-  );
+  // 平局的 status 本身就是「平局」，不再重复拼接状态文案。
+  const outcome = draw
+    ? `比分 ${formatScore(match.score)}，平局`
+    : `胜者 ${winner || '未记录'}，比分 ${formatScore(match.score)}，${statusLabel(match.status)}`;
+  card.setAttribute('aria-label', `${p1} 对 ${p2}，${outcome}`);
   return card;
 }
