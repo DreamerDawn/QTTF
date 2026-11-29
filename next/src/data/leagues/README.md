@@ -86,4 +86,18 @@ src/data/leagues/<leagueId>/matches/*.json  单场比赛
 ## 选手名单
 
 以 `leagues.json` 中 `standings[].team` 为名单来源；比赛里的 `players`
-必须在名单内，否则校验失败。
+必须在名单内，否则校验失败。名单顺序同时是排序种子：积分与各项小分完全相同时
+按名单先后排列（开赛前即按报名顺序展示）。
+
+## 赛季归档
+
+赛季结束时，把整项联赛移入历史存档，同时做四件事：
+
+1. `status` 改为 `archived`，`group` 改为 `classleague-history`，并补 `archivedAt`；
+2. `route` 改成 `events/league/history/<leagueId>/`，并在该目录放一个 `index.html`
+   （入口统一用 `src/pages/league.js`）；
+3. 新赛季占用原来的 `events/league/<slug>/` 路由；
+4. 旧 slug 目录留一个 `legacy-redirect.js` 跳转页，避免旧链接 404。
+
+`src/pages/league-history.js`（页面 `events/league/history/`）会自动列出所有
+`status: "archived"` 的联赛。

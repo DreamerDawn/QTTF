@@ -50,6 +50,18 @@ export const STATUS_LABELS = {
   unknown: '未知',
 };
 
+/**
+ * 赛季代号转英文标签：2026-27-I → Season 2026–27。
+ * 只取前两段学年区间，罗马数字的轮次（I/II）不进入英文写法。
+ */
+export function englishSeason(season) {
+  const span = String(season || '')
+    .split('-')
+    .slice(0, 2)
+    .join('-');
+  return span ? `Season ${span.replace(/-/g, '–')}` : 'Season';
+}
+
 export function statusLabel(status) {
   return STATUS_LABELS[String(status || 'unknown').toLowerCase()] || '未知';
 }

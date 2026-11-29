@@ -79,16 +79,16 @@
       },
       {
         "id": "qsl",
-        "title": "丘超联赛积分榜",
-        "description": "QTTF 最高规格的联赛首周落幕，每分必争的联赛纪元已至。",
+        "title": "2026–27 赛季丘超联赛",
+        "description": "12 位选手、11 轮单循环，贝格尔编排的新赛季赛程已经发布。",
         "path": "events/league/qsl/",
         "theme": "rose"
       },
       {
         "id": "qcl",
-        "title": "丘冠联赛积分榜",
-        "description": "次级联赛首周完赛，金字塔生态正式启幕。",
-        "path": "events/league/qcl/",
+        "title": "联赛历史存档",
+        "description": "2025–26 赛季的丘超、丘冠联赛已整体归档，旧赛季数据仍可查阅。",
+        "path": "events/league/history/",
         "theme": "teal"
       },
       {

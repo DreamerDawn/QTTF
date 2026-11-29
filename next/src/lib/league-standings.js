@@ -156,7 +156,10 @@ export function computeLeagueStandings({
     lastN: formOf(history.get(row.team), formLength),
   }));
 
-  const sorted = sortWithTiebreak(ordered, history);
+  // 名单顺序即排位种子：积分与各项小分完全相同时，按名单先后稳定排序。
+  const seedIndex = new Map(roster.map((team, index) => [team, index]));
+  const seedOf = (team) => seedIndex.get(team) ?? Number.MAX_SAFE_INTEGER;
+  const sorted = sortWithTiebreak(ordered, history, seedOf);
 
   return sorted.map((row, index) => ({ ...row, rank: index + 1 }));
 }
@@ -182,9 +185,9 @@ function comparePrimary(a, b) {
  * 主排序后，对「积分/净胜局/净胜分」完全相同的分组再用相互对阵拆分。
  * 规则 c 相互对阵获胜者、d 相互对阵净胜分。
  */
-function sortWithTiebreak(rows, history) {
+function sortWithTiebreak(rows, history, seedOf) {
   const sorted = [...rows].sort(
-    (a, b) => comparePrimary(a, b) || a.team.localeCompare(b.team, 'zh-Hans-CN'),
+    (a, b) => comparePrimary(a, b) || seedOf(a.team) - seedOf(b.team) || a.team.localeCompare(b.team, 'zh-Hans-CN'),
   );
 
   const output = [];
@@ -202,14 +205,14 @@ function sortWithTiebreak(rows, history) {
     if (group.length === 1) {
       output.push({ ...head, tied: false });
     } else {
-      output.push(...breakTie(group, history));
+      output.push(...breakTie(group, history, seedOf));
     }
     index = end;
   }
   return output;
 }
 
-function breakTie(group, history) {
+function breakTie(group, history, seedOf) {
   const members = new Set(group.map((row) => row.team));
   const stats = new Map(group.map((row) => [row.team, { wins: 0, pointDiff: 0 }]));
 
@@ -227,11 +230,12 @@ function breakTie(group, history) {
     const sb = stats.get(b.team);
     if (sb.wins !== sa.wins) return sb.wins - sa.wins;
     if (sb.pointDiff !== sa.pointDiff) return sb.pointDiff - sa.pointDiff;
-    return a.team.localeCompare(b.team, 'zh-Hans-CN');
+    return seedOf(a.team) - seedOf(b.team) || a.team.localeCompare(b.team, 'zh-Hans-CN');
   });
 
-  // 相互战绩仍无法区分 → 需要附加赛
-  const stillTied = sorted.length > 1 && sorted.every((row) => {
+  // 相互战绩仍无法区分 → 需要附加赛；一场未打时不算并列，按名单顺序排列。
+  const hasPlayed = group.some((row) => row.played > 0);
+  const stillTied = hasPlayed && sorted.length > 1 && sorted.every((row) => {
     const base = stats.get(sorted[0].team);
     const own = stats.get(row.team);
     return own.wins === base.wins && own.pointDiff === base.pointDiff;

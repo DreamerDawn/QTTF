@@ -1453,6 +1453,52 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 联赛历史存档：存档卡里的前三名列表 */
+.archive-podium {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archive-podium__item {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.archive-podium__rank {
+  color: var(--text-subtle);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.archive-podium__item:first-child .archive-podium__rank {
+  color: var(--accent);
+}
+
+.archive-podium__name {
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archive-podium__points {
+  color: var(--text-subtle);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* =========================================================
    Rankings
    ========================================================= */

@@ -1,0 +1,16 @@
+{
+  "id": "qsl-2627-w7-6",
+  "number": 42,
+  "order": 6,
+  "players": [
+    "郭东珉",
+    "杨蕊宁"
+  ],
+  "winner": null,
+  "status": "scheduled",
+  "flags": [],
+  "detail": {
+    "sets": [],
+    "note": null
+  }
+}

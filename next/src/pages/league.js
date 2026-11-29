@@ -6,6 +6,7 @@ import { createTable } from '../components/table.js';
 import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
 import { el } from '../lib/dom.js';
+import { englishSeason } from '../lib/format.js';
 import { currentPath, sitePath } from '../lib/router.js';
 import { findLeagueByRoute, loadLeagues } from '../lib/data.js';
 import { buildZoneAwareRows, zoneLegend } from '../lib/zones.js';
@@ -69,11 +70,16 @@ function renderLeague(league, container) {
 
   const header = el('section', { class: 'league-hero' }, [
     el('div', {}, [
-      el('a', { class: 'section__hint', href: sitePath('events/'), text: '← 返回赛事总览' }),
+      el('a', {
+        class: 'section__hint',
+        href: sitePath(league.status === 'archived' ? 'events/league/history/' : 'events/'),
+        text: league.status === 'archived' ? '← 返回联赛存档' : '← 返回赛事总览',
+      }),
       el('p', { class: 'eyebrow mt-4', text: `${league.shortName} · ${league.tier}` }),
       el('h1', { class: 'league-hero__title mt-2', text: league.name }),
       el('div', { class: 'league-hero__meta' }, [
         createBadge(league.round || '轮次待定', 'info'),
+        createBadge(englishSeason(league.season), 'empty'),
         createBadge(`更新：${league.lastUpdated || '—'}`, 'empty'),
         createBadge(`常规赛固定 ${LEAGUE_GAMES} 局`, 'empty'),
         dataBadge,
@@ -96,7 +102,9 @@ function renderLeague(league, container) {
 
   const standingsHint = isSnapshot
     ? '当前显示手填快照。逐场比赛录入后，本表将由比赛结果实时计算，快照仅用于校对。'
-    : `由 ${summary.finished} 场已完赛结果实时计算 · 胜 ${LEAGUE_POINTS.win} 分、平 ${LEAGUE_POINTS.draw} 分、负 ${LEAGUE_POINTS.loss} 分`;
+    : summary.finished === 0
+      ? `赛程已发布 ${summary.total} 场，暂无完赛结果 · 胜 ${LEAGUE_POINTS.win} 分、平 ${LEAGUE_POINTS.draw} 分、负 ${LEAGUE_POINTS.loss} 分`
+      : `由 ${summary.finished} 场已完赛结果实时计算 · 胜 ${LEAGUE_POINTS.win} 分、平 ${LEAGUE_POINTS.draw} 分、负 ${LEAGUE_POINTS.loss} 分`;
 
   const search = el('input', {
     type: 'search',

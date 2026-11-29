@@ -24,6 +24,12 @@
       "name": "学校官方赛事",
       "description": "由学校官方主办的运动会及年级赛事，QTTF 仅记录部分班级与场次。",
       "accent": "violet"
+    },
+    {
+      "id": "classleague-history",
+      "name": "历史联赛存档",
+      "description": "已结束赛季的联赛整体归档，积分榜与赛程仍可逐场查阅。",
+      "accent": "green"
     }
   ],
   "events": [

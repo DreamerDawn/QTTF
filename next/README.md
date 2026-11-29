@@ -61,8 +61,10 @@ next/
 ├── events/
 │   ├── index.html                      # /events/ 赛事总览
 │   ├── league/index.html               # 旧 /events/league/ 兼容跳转
-│   ├── league/qsl/index.html           # QSL 积分榜
-│   ├── league/qcl/index.html           # QCL 积分榜
+│   ├── league/qsl/index.html           # QSL 积分榜（当前赛季）
+│   ├── league/qcl/index.html           # 旧 QCL 链接 → 历史存档
+│   ├── league/history/index.html       # 联赛历史存档
+│   ├── league/history/<leagueId>/index.html  # 归档联赛详情
 │   ├── qttc/qttc2025/index.html        # 2025 赛事详情
 │   ├── qttc/qttc2026/index.html        # 2026 单打/双打签表页
 │   ├── qttc/qttc2024/index.html        # 保留旧链接 → 档案整理中
@@ -188,7 +190,8 @@ src/data/events/qttc-2026/
 | `events/qttc/qttc2025/index.html` | `src/pages/event-detail.js` + `src/data/events/qttc-2025/event.json` |
 | `events/qttc/qttc2025/matchdata.json` | `src/data/events/qttc-2025/matches/*.json` |
 | `events/league/qsl/index.html` | `src/pages/league.js` + `src/data/leagues.json` |
-| `events/league/qcl/index.html` | 同上 |
+| `events/league/qcl/index.html` | 旧链接 → `events/league/history/qcl-2025-26-ii/` |
+| `events/league/history/index.html` | `src/pages/league-history.js` + `leagues.json` 中 `status: "archived"` 的联赛 |
 | `events/league/league.json`、`qsl/league.json`、`qcl/25-26ii/league.json` 等重复副本 | 合并为 `src/data/leagues.json` |
 | `rankings/index.html` | `src/pages/rankings.js` |
 | `rankings/rankings.json`、`rankings/2026-01/rankings.json` | 合并为 `src/data/rankings.json` |
