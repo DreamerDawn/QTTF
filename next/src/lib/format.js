@@ -42,7 +42,7 @@ export function formatSet(set) {
 
 export const STATUS_LABELS = {
   completed: '已完成',
-  draw: '平局',
+  draw: '已完成',
   bye: '轮空',
   default: '弃赛',
   cancelled: '取消',

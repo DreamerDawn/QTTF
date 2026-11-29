@@ -1,0 +1,54 @@
+{
+  "id": "xtc-2026-s1-g2l-3",
+  "number": 3,
+  "order": 3,
+  "players": [
+    "赵久龄",
+    "刘函宇"
+  ],
+  "score": {
+    "gamesWon": 3,
+    "gamesLost": 1
+  },
+  "winner": "赵久龄",
+  "status": "completed",
+  "flags": [],
+  "detail": {
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 9
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      },
+      {
+        "pointsWon": 10,
+        "pointsLost": 12
+      },
+      {
+        "pointsWon": 13,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 25,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 45,
+      "pointsLost": 39
+    },
+    "venue": "QTTF Breeze Arena",
+    "playedAt": "2026-03-18",
+    "time": "14:04",
+    "note": null,
+    "pointLog": []
+  }
+}

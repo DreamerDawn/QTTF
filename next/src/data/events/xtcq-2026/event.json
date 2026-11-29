@@ -121,7 +121,47 @@
       "tier": "IV"
     }
   ],
-  "podium": null,
+  "podium": {
+    "title": "晋级大名单",
+    "list": [
+      {
+        "name": "陈金森",
+        "label": "R8 胜者",
+        "variant": "first",
+        "note": "四分之一决赛 3–1 胜赵久龄"
+      },
+      {
+        "name": "朱恩骏",
+        "label": "R8 胜者",
+        "variant": "first",
+        "note": "四分之一决赛 3–2 胜邹雨岑"
+      },
+      {
+        "name": "肖逸轩",
+        "label": "R8 胜者",
+        "variant": "first",
+        "note": "四分之一决赛 3–0 胜陈子扬"
+      },
+      {
+        "name": "谢承宇",
+        "label": "R8 胜者",
+        "variant": "first",
+        "note": "四分之一决赛 3–1 胜郭东珉"
+      },
+      {
+        "name": "郭东珉",
+        "label": "附加赛第一",
+        "variant": "second",
+        "note": "第二阶段附加赛 2胜0平0负"
+      },
+      {
+        "name": "陈子扬",
+        "label": "附加赛第二",
+        "variant": "second",
+        "note": "第二阶段附加赛 1胜1平1负"
+      }
+    ]
+  },
   "stages": [],
   "categories": [
     {
@@ -190,7 +230,12 @@
             {
               "id": "stage1-playoff-rr",
               "name": "附加循环",
-              "matches": []
+              "matches": [
+                "xtc-2026-s1-g2l-1",
+                "xtc-2026-s1-g2l-2",
+                "xtc-2026-s1-g2l-3"
+              ],
+              "advance": 2
             }
           ]
         },
@@ -235,7 +280,8 @@
                 "xtc-2026-s2-c-4",
                 "xtc-2026-s2-c-5",
                 "xtc-2026-s2-c-6"
-              ]
+              ],
+              "advance": 0
             }
           ]
         }

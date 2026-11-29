@@ -118,12 +118,12 @@ export function createMatchCard(match, context, onOpen) {
   });
 
   const footer = el('div', { class: 'match-card__footer' }, [
-    el('div', { class: 'badge-row' }, [createStatusBadge(match.status)]),
+    // 平局的状态徽章沿用「已完成」样式，右上角已有「平局」标记。
+    el('div', { class: 'badge-row' }, [createStatusBadge(draw ? 'completed' : match.status)]),
     detailButton,
   ]);
 
   card.append(top, meta, boardWrap, note, footer);
-  // 平局的 status 本身就是「平局」，不再重复拼接状态文案。
   const outcome = draw
     ? `比分 ${formatScore(match.score)}，平局`
     : `胜者 ${winner || '未记录'}，比分 ${formatScore(match.score)}，${statusLabel(match.status)}`;

@@ -2,21 +2,57 @@
   "id": "xtc-2026-s2-qf-2",
   "number": 2,
   "order": 2,
-  "players": ["朱恩骏", "邹雨岑"],
-  "score": { "gamesWon": 3, "gamesLost": 2 },
+  "players": [
+    "邹雨岑",
+    "朱恩骏"
+  ],
+  "score": {
+    "gamesWon": 2,
+    "gamesLost": 3
+  },
   "winner": "朱恩骏",
   "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
-    "durationMinutes": null,
-    "timeouts": [false, false],
-    "medicalTimeouts": [false, false],
-    "totalPoints": null,
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 2
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 8
+      },
+      {
+        "pointsWon": 3,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      }
+    ],
+    "durationMinutes": 37,
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
+    "totalPoints": {
+      "pointsWon": 40,
+      "pointsLost": 43
+    },
     "venue": "QTTF Breeze Arena",
-    "playedAt": null,
-    "time": null,
-    "note": "每局小分待补录。",
+    "playedAt": "2026-03-20",
+    "time": "16:38",
+    "note": null,
     "pointLog": []
   }
 }

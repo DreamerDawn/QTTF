@@ -2,21 +2,35 @@
   "id": "xtc-2026-s2-c-5",
   "number": 5,
   "order": 5,
-  "players": ["邹雨岑", "陈子扬"],
+  "players": [
+    "邹雨岑",
+    "陈子扬"
+  ],
   "score": null,
-  "winner": null,
-  "status": "cancelled",
+  "winner": "陈子扬",
+  "status": "default",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 10,
+        "pointsLost": 12
+      }
+    ],
     "durationMinutes": null,
-    "timeouts": [false, false],
-    "medicalTimeouts": [false, false],
+    "timeouts": [
+      false,
+      false
+    ],
+    "medicalTimeouts": [
+      false,
+      false
+    ],
     "totalPoints": null,
     "venue": "QTTF Breeze Arena",
-    "playedAt": null,
-    "time": null,
-    "note": "邹雨岑身体不适退赛；最终判罚待确认。",
+    "playedAt": "2026-03-24",
+    "time": "22:04",
+    "note": "邹雨岑中途退赛，比赛提前结束。",
     "pointLog": []
   }
 }

@@ -47,6 +47,29 @@ function groupHint(group, format) {
 
 function podiumSection(podium) {
   if (!podium) return null;
+  // 「list」形式：无冠亚季军，只列晋级大名单（如小组赛出线名单）。
+  if (Array.isArray(podium.list)) {
+    if (!podium.list.length) return null;
+    const grid = el('div', { class: 'podium-grid' });
+    podium.list.forEach((item, index) => {
+      grid.append(
+        el('div', { class: `podium-card podium-card--${item.variant || 'first'}` }, [
+          el('div', { class: 'podium-card__place', text: item.label || `#${index + 1}` }),
+          el('div', { class: 'podium-card__name', text: item.name }),
+          el('div', {
+            class: 'podium-card__meta',
+            text: item.note || null,
+          }),
+        ]),
+      );
+    });
+    return el('section', { class: 'section' }, [
+      el('div', { class: 'section__header' }, [
+        el('h2', { class: 'section__title', text: podium.title || '最终名次' }),
+      ]),
+      grid,
+    ]);
+  }
   const items = [
     ['first', '冠军', 'first'],
     ['second', '亚军', 'second'],
@@ -87,7 +110,9 @@ function buildGroupPanel(event, group, index, onOpen, stageId = 'group', format 
   if (index !== 0) panel.hidden = true;
 
   const fixedFormat = format?.type === 'fixed';
-  const isPlayoff = group.name.includes('附加');
+  // 「附加循环」可能承担晋级功能（如 G2L Round 前 2 名晋级），
+  // 只有显式声明 advance = 0 的小组才隐藏晋级列。
+  const isPlayoff = group.name.includes('附加') && Number(group.advance) === 0;
   const rows = groupRows(event, group, format);
 
   const columns = [
@@ -131,7 +156,12 @@ function buildGroupPanel(event, group, index, onOpen, stageId = 'group', format 
 
   const table = createTable({
     columns,
-    rows: rows.map((row) => ({ kind: 'row', row })),
+    // 弃赛选手行用浅红背景标记。
+    rows: rows.map((row) => ({
+      kind: 'row',
+      row,
+      rowClass: row.defaults ? 'is-retired' : '',
+    })),
     label: `${group.name} 排名`,
   });
   const tableCard = el('div', { class: 'table-card group-table-card' }, [table.wrap]);
@@ -148,7 +178,10 @@ function buildGroupPanel(event, group, index, onOpen, stageId = 'group', format 
     metaParts.push(`胜局 ${row.setsFor}–${row.setsAgainst}`);
     metaParts.push(`胜分 ${row.pointsFor}–${row.pointsAgainst}`);
     mobileList.append(
-      el('div', { class: 'group-rank-row', role: 'listitem' }, [
+      el('div', {
+        class: `group-rank-row${row.defaults ? ' is-retired' : ''}`,
+        role: 'listitem',
+      }, [
         el('span', { class: 'group-rank-row__position', text: String(row.position) }),
         el('div', { class: 'group-rank-row__main' }, [
           el('div', { class: 'group-rank-row__name' }, [

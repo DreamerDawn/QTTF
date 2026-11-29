@@ -2326,6 +2326,22 @@
   line-height: var(--leading-normal);
 }
 
+/* 弃赛/中途退赛选手：整行浅红标记。 */
+.group-table-card tr.is-retired td,
+.group-rank-row.is-retired {
+  background: var(--danger-tint);
+}
+
+.group-table-card tr.is-retired td:first-child,
+.group-rank-row.is-retired .group-rank-row__position {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.group-table-card tr.is-retired td,
+.group-rank-row.is-retired .group-rank-row__meta {
+  color: var(--text-muted);
+}
+
 @media (--bp-nav) {
   .group-table-card {
     display: none;
