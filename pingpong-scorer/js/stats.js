@@ -31,8 +31,7 @@
       ownLost: emptySide(),
       oppWon: emptySide(),
       oppLost: emptySide(),
-      deficit: emptySide(),
-      leadAgainst: emptySide()
+      deficit: emptySide()
     };
   }
   function maxInto(target, src) {
@@ -128,7 +127,7 @@
     acc.consLost.A = acc.consWon.B;
     acc.consLost.B = acc.consWon.A;
 
-    /* Greatest deficit overcome / Greatest lead against：仅最终胜方，负方 0 */
+    /* Greatest deficit overcome：仅最终胜方，负方 0 */
     var deficit = emptySide();
     if (winner === 'A' || winner === 'B') {
       var maxBehind = 0;
@@ -137,7 +136,6 @@
         if (behind > maxBehind) maxBehind = behind;
       });
       deficit[winner] = Math.max(0, maxBehind);
-      acc.leadAgainst[winner] = Math.max(0, acc.maxLead[winner]);
     }
 
     return {
@@ -153,7 +151,6 @@
       oppWon: acc.oppWon,
       oppLost: acc.oppLost,
       deficit: deficit,
-      leadAgainst: acc.leadAgainst,
       winner: winner || null
     };
   }
@@ -177,7 +174,6 @@
         acc[k].A += an[k].A; acc[k].B += an[k].B;
       });
       maxInto(acc.deficit, an.deficit);
-      maxInto(acc.leadAgainst, an.leadAgainst);
     });
 
     acc.games = games;
@@ -204,15 +200,14 @@
   /* 表格行定义（顺序即 UI 顺序） */
   var ROWS = [
     { key: 'points', label: 'Points won', hint: '该范围内该方总得分' },
-    { key: 'maxLead', label: 'Biggest lead', hint: '曾达到的最大领先分差；全场取各局最大值' },
+    { key: 'maxLead', label: 'Biggest lead', hint: '该方曾达到的最大领先分差（双方各算各的，不按胜/负归零）；全场取各局最大值' },
     { key: 'ownWon', label: 'Points won on own serve', hint: '己方发球轮中得分' },
     { key: 'ownLost', label: 'Points lost on own serve', hint: '己方发球轮中失分' },
     { key: 'oppWon', label: 'Points won on opp serve', hint: '对方发球轮中得分' },
     { key: 'oppLost', label: 'Points lost on opp serve', hint: '对方发球轮中失分' },
     { key: 'consWon', label: 'Most consecutive points won', hint: '连续得分最大值；全场取各局最大值，不跨局' },
     { key: 'consLost', label: 'Most consecutive points lost', hint: '连续失分最大值；全场取各局最大值，不跨局' },
-    { key: 'deficit', label: 'Greatest deficit overcome', hint: '仅单局胜方：曾落后的最大分差且最终获胜；负方 0' },
-    { key: 'leadAgainst', label: 'Greatest lead against', hint: '单局胜方在该局中曾建立的最大领先分差；负方 0' }
+    { key: 'deficit', label: 'Greatest deficit overcome', hint: '仅单局胜方：曾落后的最大分差且最终获胜；负方 0' }
   ];
 
   return {

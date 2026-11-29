@@ -357,11 +357,7 @@
       ri.hidden = false;
     }
 
-    /* 时间 */
-    $('timerMatch').textContent = d.times.matchElapsedText;
-    $('timerGame').textContent = d.times.curGameElapsedText;
-    $('pauseNormalTotal').textContent = d.times.pauseNormalText;
-    $('pauseMedicalTotal').textContent = d.times.pauseMedicalText;
+    /* 时间：不再记录与显示（导出时手填） */
 
     /* 各局条 */
     var strip = $('gamesStrip');
@@ -520,14 +516,11 @@
 
     if (useGame) {
       var g = d.games.filter(function (x) { return x.no === useGame; })[0];
-      var dur = g ? g.duration : 0;
       $('statsDuration').textContent = '单局 · 第 ' + useGame + ' 局 ｜ 局分 ' +
-        (g ? (g.score.A + ':' + g.score.B) : '0:0') + ' ｜ 胜方 ' + (g && g.winner ? R.teamLabel(state.config, g.winner) : '未结束') +
-        ' ｜ 单局时长 ' + E.mmss(dur);
+        (g ? (g.score.A + ':' + g.score.B) : '0:0') + ' ｜ 胜方 ' +
+        (g && g.winner ? R.teamLabel(state.config, g.winner) : '未结束');
     } else {
-      $('statsDuration').textContent = '全场 ｜ 总比赛时长 ' + d.times.matchElapsedText +
-        '（含局间、普通暂停 ' + d.times.pauseNormalText + '、医疗暂停 ' + d.times.pauseMedicalText + '）' +
-        ' ｜ 局分 ' + d.wins.A + ':' + d.wins.B;
+      $('statsDuration').textContent = '全场 ｜ 局分 ' + d.wins.A + ':' + d.wins.B;
     }
 
     var tbody = $('statsTableBody');
@@ -548,8 +541,8 @@
     });
 
     $('statsHint').textContent = useGame
-      ? 'Greatest deficit overcome / Greatest lead against 仅统计该局胜方；负方记 0。'
-      : '全场：Biggest lead 与连续得分/失分取各局单局最大值（不跨局、不按全场净胜分计算）；Greatest 类取各局胜方值最大值。';
+      ? 'Greatest deficit overcome 仅统计该局胜方；负方记 0。Biggest lead 各算各的。'
+      : '全场：Biggest lead 与连续得分/失分取各局单局最大值（不跨局、不按全场净胜分计算）；Greatest deficit 取各局胜方值最大值。';
 
     /* 图表（仅单局） */
     var holder = $('statsChart');
@@ -578,7 +571,7 @@
     });
     $('logCount').textContent = list.length ? ('共 ' + list.length + ' 球') : '';
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="log-empty">暂无逐球记录</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="log-empty">暂无逐球记录</td></tr>';
       return;
     }
     var names = { A: R.teamLabel(state.config, 'A'), B: R.teamLabel(state.config, 'B') };
@@ -594,8 +587,7 @@
         p.receiverPlayer ? R.playerName(state.config, p.receiverPlayer) : '—',
         names[p.scorer],
         sb.A + ':' + sb.B + ' → ' + after.A + ':' + after.B,
-        p.deuce ? '是' : '',
-        new Date(p.t).toLocaleTimeString('zh-CN', { hour12: false })
+        p.deuce ? '是' : ''
       ];
       cells.forEach(function (v) {
         var td = document.createElement('td');
@@ -637,9 +629,7 @@
 
       var meta = document.createElement('div');
       meta.className = 'game-card-meta';
-      meta.textContent = '胜方：' + R.teamLabel(state.config, g.winner) + ' ｜ 局时长：' + E.mmss(g.duration) +
-        ' ｜ 共 ' + g.balls + ' 球' +
-        (state.gameStarts[g.no] ? ' ｜ 开始 ' + new Date(state.gameStarts[g.no]).toLocaleTimeString('zh-CN', { hour12: false }) : '');
+      meta.textContent = '胜方：' + R.teamLabel(state.config, g.winner) + ' ｜ 共 ' + g.balls + ' 球';
       card.appendChild(meta);
 
       var pauses = document.createElement('div');
@@ -670,7 +660,7 @@
       var hA = document.createElement('div'); hA.className = 'ms-head'; hA.textContent = 'A';
       var hB = document.createElement('div'); hB.className = 'ms-head'; hB.textContent = 'B';
       mini.appendChild(hd); mini.appendChild(hA); mini.appendChild(hB);
-      ['points', 'maxLead', 'ownWon', 'oppWon', 'consWon', 'deficit', 'leadAgainst'].forEach(function (key) {
+      ['points', 'maxLead', 'ownWon', 'oppWon', 'consWon', 'deficit'].forEach(function (key) {
         var row = S.ROWS.filter(function (r) { return r.key === key; })[0];
         var l = document.createElement('div'); l.textContent = row.label;
         var a = document.createElement('div'); a.className = 'ms-a'; a.textContent = st[key].A;
@@ -705,24 +695,16 @@
     return d;
   }
   function renderLive() {
-    /* 计时/倒计时专用轻量刷新 */
+    /* 倒计时专用轻量刷新（不再记录/显示时长） */
     var d = E.derive(state);
-    $('timerMatch').textContent = d.times.matchElapsedText;
-    $('timerGame').textContent = d.times.curGameElapsedText;
-    $('pauseNormalTotal').textContent = d.times.pauseNormalText;
-    $('pauseMedicalTotal').textContent = d.times.pauseMedicalText;
-    /* 统计区的时长行也实时更新（避免与顶部计时不一致） */
     if (state.ui.statsScope === 'game') {
       var gno = state.ui.statsGame || d.curGameNo;
       var g = d.games.filter(function (x) { return x.no === gno; })[0];
       $('statsDuration').textContent = '单局 · 第 ' + gno + ' 局 ｜ 局分 ' +
         (g ? (g.score.A + ':' + g.score.B) : '0:0') + ' ｜ 胜方 ' +
-        (g && g.winner ? R.teamLabel(state.config, g.winner) : '未结束') +
-        ' ｜ 单局时长 ' + E.mmss(g ? g.duration : 0);
+        (g && g.winner ? R.teamLabel(state.config, g.winner) : '未结束');
     } else {
-      $('statsDuration').textContent = '全场 ｜ 总比赛时长 ' + d.times.matchElapsedText +
-        '（含局间、普通暂停 ' + d.times.pauseNormalText + '、医疗暂停 ' + d.times.pauseMedicalText + '）' +
-        ' ｜ 局分 ' + d.wins.A + ':' + d.wins.B;
+      $('statsDuration').textContent = '全场 ｜ 局分 ' + d.wins.A + ':' + d.wins.B;
     }
     if (d.activePause) {
       var names = { A: R.teamLabel(state.config, 'A'), B: R.teamLabel(state.config, 'B') };
@@ -817,7 +799,7 @@
   }
 
   function doResetMatch() {
-    return confirmTwice('重置比赛', '将清除全部比分、逐球记录、暂停记录与计时，并恢复暂停次数、解锁配置。')
+    return confirmTwice('重置比赛', '将清除全部比分、逐球记录与暂停记录，并恢复暂停次数、解锁配置。')
       .then(function (ok) {
         if (!ok) return false;
         E.resetMatch(state);
@@ -894,6 +876,99 @@
     var csv = E.exportCsv(state, S, Date.now());
     download('pingpong-' + stamp() + '.csv', '\ufeff' + csv, 'text/csv');
     toast('CSV 已导出（含逐球表 / 每局汇总 / 统计）');
+  }
+
+  /* ---------------- 模拟数据导出（手填时间 → matchdata.json） ---------------- */
+
+  /** 已完成（有胜方）的局数，用于生成逐局用时输入框 */
+  function finishedGames() {
+    var d = E.derive(state, Date.now());
+    return d.games.filter(function (g) { return !!g.winner; });
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function nowLocalInput() {
+    var t = new Date();
+    return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) +
+      'T' + pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+  }
+
+  function openMatchDataDialog() {
+    var games = finishedGames();
+    if (!games.length) { toast('还没有完成的局，无法导出模拟数据'); return; }
+
+    var back = $('modalBackdrop');
+    $('modalTitle').textContent = '模拟数据导出 · 填写时间';
+    var body = $('modalBody');
+    var rows = games.map(function (g, i) {
+      return '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">第 ' + g.no + ' 局用时（分钟）</label>' +
+        '<input type="number" min="0" step="0.5" id="sd_' + i + '" value="" placeholder="如 8">' +
+        '<span class="muted" style="font-size:12px">该局 ' + g.score.A + ':' + g.score.B + '</span>' +
+        '</div>';
+    }).join('');
+
+    body.innerHTML =
+      '<p style="margin:0 0 8px">格式与站点 QTTC 2026 比赛数据一致（每场一个 JSON）。' +
+      '本计分器不记录时间，请手动填写；留空则写为 null。</p>' +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">比赛 ID</label>' +
+        '<input type="text" id="mdId" placeholder="留空自动生成，如 qttc-2026-s-f-1">' +
+      '</div>' +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">分组（可选）</label>' +
+        '<input type="text" id="mdGroup" placeholder="如 f → flags 里写入 group-f">' +
+      '</div>' +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">开赛时间</label>' +
+        '<input type="datetime-local" id="mdStart" value="' + nowLocalInput() + '">' +
+      '</div>' +
+      rows +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">总耗时（分钟）</label>' +
+        '<input type="number" min="0" step="0.5" id="mdTotal" placeholder="如 23">' +
+      '</div>' +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">场地</label>' +
+        '<input type="text" id="mdVenue" placeholder="如 QTTF Breeze Arena · 1号台">' +
+      '</div>' +
+      '<div class="field lined" style="margin:6px 0">' +
+        '<label style="min-width:96px">备注</label>' +
+        '<input type="text" id="mdNotes" placeholder="写进 detail.note">' +
+      '</div>';
+
+    var actions = $('modalActions');
+    actions.innerHTML = '';
+    var cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = '取消';
+    cancel.addEventListener('click', function () { closeModal(); });
+    var ok = document.createElement('button');
+    ok.type = 'button'; ok.className = 'btn btn-primary'; ok.textContent = '导出比赛 JSON';
+    ok.addEventListener('click', function () {
+      var num = function (id) {
+        var v = $(id) ? $(id).value.trim() : '';
+        if (v === '') return null;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
+      };
+      var setDurations = games.map(function (g, i) { return num('sd_' + i); });
+      var timeInfo = {
+        id: $('mdId') ? $('mdId').value.trim() : '',
+        group: $('mdGroup') ? $('mdGroup').value.trim() : '',
+        startTime: $('mdStart') ? $('mdStart').value : '',
+        setDurations: setDurations,
+        totalMinutes: num('mdTotal'),
+        venue: $('mdVenue') ? $('mdVenue').value.trim() : '',
+        notes: $('mdNotes') ? $('mdNotes').value.trim() : ''
+      };
+      var data = E.exportMatchData(state, S, timeInfo, Date.now());
+      download(data.id + '.json', JSON.stringify(data, null, 2), 'application/json');
+      closeModal();
+      toast('已导出 ' + data.id + '.json（与 QTTC 2026 数据同构）');
+    });
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    back.hidden = false;
   }
 
   /* ================= 事件绑定 ================= */
@@ -994,7 +1069,7 @@
       E.startMatch(state, Date.now());
       saveNow();
       renderAll();
-      toast('比赛开始，总计时已启动');
+      toast('比赛开始');
     });
     $('btnStartGame').addEventListener('click', function () {
       var res = E.startGame(state, Date.now());
@@ -1029,6 +1104,7 @@
     });
     $('btnExportJson').addEventListener('click', exportJson);
     $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnExportMatchData').addEventListener('click', openMatchDataDialog);
 
     /* 防止长按/连点连加：阻断 contextmenu / 重复 pointer（click 已足够） */
     ['btnPointA', 'btnPointB'].forEach(function (id) {

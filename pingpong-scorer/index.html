@@ -103,7 +103,7 @@
       <button type="button" id="btnStartGame" class="btn btn-lg" hidden>开始本局 / 下一局</button>
       <p id="cfgError" class="error" role="alert" hidden></p>
     </div>
-    <p class="hint">比赛开始后配置锁定，只能通过“重置比赛”回到配置。总计时从“开始比赛”起算；单局计时点“开始本局/下一局”启动，或第一球得分时自动启动。</p>
+    <p class="hint">比赛开始后配置锁定，只能通过“重置比赛”回到配置。本计分器<b>不记录时间</b>；如需开赛时间 / 逐局用时 / 总耗时，请在「模拟数据导出」里手动填写。</p>
   </section>
 
   <!-- ============ 中部：大比分与发球信息 ============ -->
@@ -133,13 +133,6 @@
 
     <div class="serve-info" id="serveInfo">等待开始比赛</div>
     <div class="round-info" id="roundInfo" hidden></div>
-
-    <div class="times">
-      <div class="time-box"><span class="t-label">总时长</span><b id="timerMatch">00:00</b></div>
-      <div class="time-box"><span class="t-label">本局时长</span><b id="timerGame">00:00</b></div>
-      <div class="time-box"><span class="t-label">普通暂停累计</span><b id="pauseNormalTotal">00:00</b></div>
-      <div class="time-box"><span class="t-label">医疗暂停累计</span><b id="pauseMedicalTotal">00:00</b></div>
-    </div>
 
     <div class="games-strip" id="gamesStrip" aria-label="各局比分"></div>
 
@@ -186,6 +179,7 @@
       <button type="button" id="btnSwap" class="btn">手动换边</button>
       <button type="button" id="btnExportJson" class="btn">导出 JSON</button>
       <button type="button" id="btnExportCsv" class="btn">导出 CSV</button>
+      <button type="button" id="btnExportMatchData" class="btn btn-primary">模拟数据导出</button>
     </div>
     <p class="hint" id="pauseUsageHint"></p>
   </section>
@@ -235,7 +229,7 @@
         <thead>
           <tr>
             <th>局</th><th>球序</th><th>发球方</th><th>发球人</th><th>接发人</th>
-            <th>得分方</th><th>比分</th><th>加球</th><th>时间</th>
+            <th>得分方</th><th>比分</th><th>加球</th>
           </tr>
         </thead>
         <tbody id="logBody"></tbody>
@@ -276,7 +270,7 @@
       <li><b>单打</b>：每 2 分换发；进入加球阶段后每 1 分换发。每局结束后，下一局由上一局接发球方先发。</li>
       <li><b>双打</b>：4 人固定循环 <code>[先发球员 → 首先接发球员 → 先发球员搭档 → 接发球员搭档]</code>，例如 A1 先发、B1 先接时为 <code>A1 → B1 → A2 → B2</code>。普通阶段每人连发 2 球；加球阶段每人只发 1 球并沿同一循环继续（A1→B1→A2→B2 交替）。接发方按固定顺序轮转。</li>
       <li>下一局：由上一局<b>接发球队先发</b>，其先发球员 = 上一局该队首先接发球员；接发球队 = 上一局发球队，接发球员 = 上一局该队首先发球员。</li>
-      <li><b>换边提示</b>：仅 BO 赛制的决胜局（最后一局），一方先到 <b>⌈T/2⌉</b> 时提示换边；换边不改变发球顺序，也不自动切换左右，只提示。固定 K 局不自动提示。另有“手动换边”按钮，仅切换左右显示，不影响数据。</li>
+      <li><b>换边提示</b>：仅 BO 赛制的决胜局（最后一局），一方先到 <b>⌊T/2⌋</b> 分时提示换边（<b>T=11 → 5 分</b>，T=21 → 10 分，T=7 → 3 分）；换边不改变发球顺序，也不自动切换左右，只提示。固定 K 局不自动提示。另有“手动换边”按钮，仅切换左右显示，不影响数据。</li>
       <li><b>暂停与医疗暂停不影响发球轮换</b>。</li>
     </ul>
 
@@ -293,34 +287,33 @@
     <h3>暂停</h3>
     <ul>
       <li><b>普通暂停</b>：每方/每队每场 1 次（双打按队计），限时 60 秒；只能在<b>死球</b>状态请求（该局已有得分、下一球开始前；局间与本局 0:0 首球前不可请求）；请求后锁定计分并倒计时，倒计时到 0 只提示“可恢复比赛”并保持锁定，需点击“恢复比赛”解锁；可提前恢复。</li>
-      <li><b>局间休息</b>：每局结束后进入局间，显示 <b>1 分钟倒计时</b>（从上一局结束时刻起算）。局间<b>不锁定计分</b>，倒计时结束只是提示，随时可以开始下一局；局间时长<b>不计入任何一局</b>的单局时长，但计入总时长。</li>
-      <li><b>医疗暂停</b>：每方/每队不限次数、不限时；选择请求方后正计时，手动结束并记录开始/结束时间与累计时长（死球或局间均可请求）。</li>
-      <li>两者都锁定计分，<b>暂停期间总计时继续</b>，<b>单局时长包含该局内所有暂停</b>，但不包含局间。</li>
+      <li><b>局间休息</b>：每局结束后进入局间，显示 <b>1 分钟倒计时</b>。局间<b>不锁定计分</b>，倒计时结束只是提示，随时可以开始下一局。</li>
+      <li><b>医疗暂停</b>：每方/每队不限次数、不限时；选择请求方后开始，手动结束（死球或局间均可请求）。</li>
+      <li>两者都锁定计分。本计分器<b>不记录任何时间</b>（不计总时长、单局时长，也不统计暂停时长）；如需时间数据，在导出时手动填入。</li>
     </ul>
 
     <h3>统计口径</h3>
     <ul>
       <li>统计区提供“全场 / 单局”切换，单局可选局号；表格按 A / B 两列，双打按队伍汇总。全部统计由<b>逐球记录自动计算</b>，不手工维护，撤销 / 重置 / 刷新后保持一致。</li>
       <li><b>Points won</b>：该范围内该方总得分（全场为所有局之和）。</li>
-      <li><b>Biggest lead</b>：该范围内该方曾达到的最大领先分差。单局取局内最大值；<b>全场取各局单局最大值中的最大值</b>，不按全场总得分差计算。</li>
+      <li><b>Biggest lead</b>：该范围内该方曾达到的最大领先分差，<b>双方各算各的</b>（不因胜/负而归零；负方若曾领先同样计入）。单局取局内最大值；<b>全场取各局单局最大值中的最大值</b>。</li>
       <li><b>Points won / lost on own serve</b>：该方在己方发球轮中的得分 / 失分。</li>
       <li><b>Points won / lost on opp serve</b>：该方在对方发球轮中的得分 / 失分。</li>
       <li><b>Most consecutive points won / lost</b>：连续得分 / 失分最大值。单局取局内；全场取各局单局最大值，<b>不跨局累计</b>。</li>
       <li><b>Greatest deficit overcome</b>：仅单局<b>胜方</b>统计，为该方在该局中曾落后的最大分差且最终获胜；若全程未落后记 0；<b>负方记 0</b>。全场取各局胜方该值的最大值。</li>
-      <li><b>Greatest lead against</b>：按本计分器的<b>默认定义</b>——单局<b>胜方</b>在该局中曾建立的最大领先分差；若未领先记 0；<b>负方记 0</b>。全场取各局胜方该值的最大值。（名称保留，语义为正向领先；与上一条的区别在于“曾落后多少”与“曾领先多少”。）</li>
     </ul>
 
-    <h3>时间口径</h3>
+    <h3>时间</h3>
     <ul>
-      <li><b>总比赛时长</b>：从“开始比赛”到比赛结束，正计时，<b>包含</b>局间、普通暂停、医疗暂停。</li>
-      <li><b>单局时长</b>：从该局开始到该局结束，<b>包含</b>该局内普通暂停与医疗暂停，<b>不包含</b>局间。局间不计入任何一局。</li>
+      <li>本计分器<b>不记录时间</b>：界面不显示总时长 / 单局时长 / 暂停累计，逐球表也不含时间列。</li>
+      <li><b>模拟数据导出</b>：生成与站点 QTTC 2026 比赛数据（<code>next/src/data/events/qttc-2026/matches/*.json</code>）<b>同构</b>的单场 JSON——含 <code>players / score / winner / status / flags</code> 与 <code>detail.sets[].durationMinutes / durationMinutes / timeouts / medicalTimeouts / totalPoints / venue / playedAt / time / note / pointLog</code>，可直接放进站点数据目录。</li>
     </ul>
 
     <h3>状态机与撤销</h3>
     <ul>
       <li>状态：未开始配置 → 进行中 → 死球（每球得分后、下一球加分前）→ 普通暂停 / 医疗暂停（锁定计分）→ 局间 → 比赛结束。</li>
       <li>撤销上一球会同步回退比分、发球方 / 发球人、局点 / 赛点、局分、统计与图表；若该球导致局结束或比赛结束，撤销后恢复到该局 / 该场进行中。<b>暂停记录与已用暂停次数不因撤销回退</b>（重置比赛才恢复）。</li>
-      <li>刷新页面自动从本地存储恢复当前比赛（比分、发球、计时、暂停次数、逐球记录、统计与已完成局图表）。只保存当前一场比赛，不提供历史比赛列表。</li>
+      <li>刷新页面自动从本地存储恢复当前比赛（比分、发球、暂停次数、逐球记录、统计与已完成局图表）。只保存当前一场比赛，不提供历史比赛列表。</li>
     </ul>
 
     <h3>快捷键</h3>
@@ -331,7 +324,7 @@
 
   <footer class="footer">
     <p>纯静态 · 无后端 · 无构建 · 无外部依赖；可直接放入 GitHub Pages 仓库根目录或 docs 目录。图表为 SVG 自绘。</p>
-    <p><a class="link" href="?selftest=1">运行内置自测（验收用例 1–12 + 回归用例，共 35 项）</a></p>
+    <p><a class="link" href="?selftest=1">运行内置自测（验收用例 1–12 + 回归用例，共 36 项）</a></p>
   </footer>
 </main>
 

@@ -143,7 +143,9 @@
   }
 
   /* ---------- 换边 ---------- */
-  function changeEndThreshold(cfg) { return Math.ceil(cfg.target / 2); }
+  /* 决胜局：任一方先到 floor(T/2) 分时交换场地
+     （T=11 → 5 分，T=21 → 10 分，T=7 → 3 分；符合 ITTF 惯例） */
+  function changeEndThreshold(cfg) { return Math.floor(cfg.target / 2); }
   function isChangeEndGame(cfg, gameNo) {
     var f = formatInfo(cfg);
     return f.kind === 'bo' && gameNo === f.totalGames;

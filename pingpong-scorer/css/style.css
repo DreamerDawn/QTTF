@@ -92,15 +92,20 @@ code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 12.
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .switch { display: flex; align-items: center; gap: 6px; margin-top: 8px; cursor: pointer; font-size: 13.5px; }
 
-input[type=text], input[type=number], select {
+input[type=text], input[type=number], input[type=datetime-local], select {
   padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
   font: inherit; font-size: 14px; background: #fff; color: var(--text);
   min-height: 40px;
 }
-input[type=text]:focus, input[type=number]:focus, select:focus {
+input[type=text]:focus, input[type=number]:focus, input[type=datetime-local]:focus, select:focus {
   outline: 2px solid #bfdbfe; outline-offset: 0; border-color: #93c5fd;
 }
 input[type=number] { width: 84px; }
+/* 导出对话框里的行：标签 + 输入 + 说明 */
+.modal-body .field.lined { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modal-body .field.lined label { font-size: 13px; color: var(--muted); }
+.modal-body .field.lined input { flex: 1 1 150px; min-width: 0; }
+.modal-body .muted { color: var(--muted); }
 .chip {
   padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
   background: #fff; cursor: pointer; font: inherit; font-size: 13.5px;

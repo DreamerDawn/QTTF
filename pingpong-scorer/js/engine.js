@@ -333,7 +333,7 @@
     else if (inInterval) playState = 'interval';
     else playState = 'playing';
 
-    /* --- 换边提示：仅 BO 赛制决胜局，一方先到 ceil(T/2) --- */
+    /* --- 换边提示：仅 BO 赛制决胜局，一方先到 floor(T/2)（T=11 → 5 分） --- */
     var th = rules.changeEndThreshold(cfg);
     var changeEnd = { applicable: false, threshold: th, reached: false, side: null, ballNo: null, done: false };
     if (rules.isChangeEndGame(cfg, curGameNo)) {
@@ -613,7 +613,7 @@
     return {
       exportedAt: iso(now),
       app: 'pingpong-scorer',
-      version: 1,
+      version: 2,
       config: state.config,
       summary: {
         format: d.fmt.label,
@@ -621,47 +621,139 @@
         target: state.config.target,
         deuce: state.config.deuce,
         started: state.started,
-        startedAt: iso(state.matchStart),
-        endedAt: iso(d.matchEnd),
-        totalDurationMs: d.times.matchElapsed,
-        totalDuration: d.times.matchElapsedText,
         gamesWon: d.wins,
         outcome: d.outcome
       },
-      points: state.points.slice(),
+      /* 计时已移除：不再包含任何时间戳与时长；需要时间请用「模拟数据导出」手填 */
+      points: state.points.map(function (p) {
+        return {
+          game: p.game, ball: p.ball, serve: p.serve, scorer: p.scorer,
+          serverPlayer: p.serverPlayer || null,
+          receiverPlayer: p.receiverPlayer || null,
+          scoreBefore: p.scoreBefore, deuce: !!p.deuce
+        };
+      }),
       games: d.games.map(function (g) {
         return {
           game: g.no,
           score: g.score,
           winner: g.winner,
-          start: iso(g.start),
-          end: iso(g.end),
-          durationMs: g.duration,
-          duration: mmss(g.duration),
           balls: g.balls,
           pauses: g.pauses.map(function (p) {
-            return {
-              id: p.id, type: p.type, side: p.side,
-              start: iso(p.start),
-              end: iso(p.end),
-              durationMs: Math.max(0, (p.end != null ? p.end : now) - p.start)
-            };
+            return { id: p.id, type: p.type, side: p.side, ended: p.end != null };
           })
         };
       }),
       pauses: state.pauses.map(function (p) {
-        return {
-          id: p.id, type: p.type, side: p.side, game: p.game,
-          start: iso(p.start),
-          end: iso(p.end),
-          durationMs: Math.max(0, (p.end != null ? p.end : now) - p.start)
-        };
+        return { id: p.id, type: p.type, side: p.side, game: p.game, ended: p.end != null };
       }),
       /* 统计：全场统计只计算一次，perGame 复用同一份结果 */
       stats: statsModule ? (function () {
         var m = statsModule.compute(state.config, state.points, null, gameWinners);
         return { match: m, perGame: m.perGame };
       })() : null
+    };
+  }
+
+  /**
+   * 模拟数据导出：生成与站点 QTTC 2026 比赛数据**同构**的单场 JSON
+   * （如 next/src/data/events/qttc-2026/matches/qttc-2026-s-f-1.json）。
+   *
+   * 时间全部来自手填：
+   *   startTime   'YYYY-MM-DDTHH:mm' → detail.playedAt + detail.time
+   *   setDurations [每局分钟…]        → detail.sets[i].durationMinutes
+   *   totalMinutes 总耗时分钟          → detail.durationMinutes
+   */
+  function exportMatchData(state, statsModule, timeInfo, now) {
+    now = isFinite(now) ? now : Date.now();
+    var d = derive(state, now);
+    var cfg = state.config;
+    var nameA = rules.teamLabel(cfg, 'A');
+    var nameB = rules.teamLabel(cfg, 'B');
+    var games = d.games.filter(function (g) { return !!g.winner; });
+
+    var setDurations = (timeInfo && timeInfo.setDurations) || [];
+    var startRaw = (timeInfo && timeInfo.startTime) || '';
+    var playedAt = startRaw.slice(0, 10) || null;
+    var clock = startRaw.length >= 16 ? startRaw.slice(11, 16) : null;
+
+    var num = function (v) {
+      if (v == null || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    };
+
+    /* detail.sets：每局 {pointsWon, pointsLost, durationMinutes} */
+    var sets = games.map(function (g, i) {
+      return {
+        pointsWon: g.score.A,
+        pointsLost: g.score.B,
+        durationMinutes: num(setDurations[i])
+      };
+    });
+
+    /* detail.totalPoints：全场累计（players[0] 视角） */
+    var tp = { pointsWon: 0, pointsLost: 0 };
+    games.forEach(function (g) { tp.pointsWon += g.score.A; tp.pointsLost += g.score.B; });
+
+    /* 每方是否用过普通 / 医疗暂停 */
+    var usedNormal = { A: false, B: false }, usedMedical = { A: false, B: false };
+    state.pauses.forEach(function (p) {
+      if (p.type === 'normal') usedNormal[p.side] = true;
+      else usedMedical[p.side] = true;
+    });
+
+    /* detail.pointLog：逐球（字段与站点一致） */
+    var pointLog = state.points.slice().sort(function (x, y) {
+      if (x.game !== y.game) return x.game - y.game;
+      return (x.ball || 0) - (y.ball || 0);
+    }).map(function (p) {
+      var sb = p.scoreBefore || { A: 0, B: 0 };
+      return {
+        game: p.game,
+        ball: p.ball,
+        scorer: p.scorer,
+        serve: p.serve,
+        scoreBefore: { A: sb.A, B: sb.B },
+        scoreAfter: {
+          A: sb.A + (p.scorer === 'A' ? 1 : 0),
+          B: sb.B + (p.scorer === 'B' ? 1 : 0)
+        },
+        deuce: !!p.deuce
+      };
+    });
+
+    /* 默认 id：match-YYYYMMDD-HHmm（可在对话框里改） */
+    var autoId = 'match-' + (playedAt ? playedAt.replace(/-/g, '') : '00000000') +
+      '-' + (clock ? clock.replace(':', '') : '0000');
+
+    return {
+      id: (timeInfo && timeInfo.id) || autoId,
+      number: num(timeInfo && timeInfo.number) || 1,
+      order: num(timeInfo && timeInfo.order) || 1,
+      players: [nameA, nameB],
+      score: { gamesWon: d.wins.A, gamesLost: d.wins.B },
+      winner: d.outcome === 'A' ? nameA : (d.outcome === 'B' ? nameB : null),
+      status: d.outcome ? 'completed' : 'ongoing',
+      flags: (function () {
+        var f = [];
+        var grp = (timeInfo && timeInfo.group) ? String(timeInfo.group).trim() : '';
+        if (grp) f.push(/^group-/i.test(grp) ? grp.toLowerCase() : 'group-' + grp.toLowerCase());
+        f.push(cfg.type === 'doubles' ? 'doubles' : 'singles');
+        return f;
+      })(),
+      detail: {
+        sets: sets,
+        durationMinutes: num(timeInfo && timeInfo.totalMinutes),
+        timeouts: [!!usedNormal.A, !!usedNormal.B],
+        medicalTimeouts: [!!usedMedical.A, !!usedMedical.B],
+        totalPoints: tp,
+        venue: (timeInfo && timeInfo.venue) || null,
+        playedAt: playedAt,
+        time: clock,
+        note: (timeInfo && timeInfo.notes) || null,
+        pointLog: pointLog
+      }
     };
   }
 
@@ -691,18 +783,15 @@
     lines.push(csvRow(['gamesWonA', d.wins.A]));
     lines.push(csvRow(['gamesWonB', d.wins.B]));
     lines.push(csvRow(['outcome', d.outcome || 'in-progress']));
-    lines.push(csvRow(['totalDuration', d.times.matchElapsedText]));
-    lines.push(csvRow(['pauseNormalTotal', d.times.pauseNormalText]));
-    lines.push(csvRow(['pauseMedicalTotal', d.times.pauseMedicalText]));
     lines.push('');
 
-    /* 逐球表 */
+    /* 逐球表（已移除时间列） */
     lines.push('SECTION,POINTS');
-    lines.push(csvRow(['game', 'ball', 'scorer', 'serve', 'serverPlayer', 'receiverPlayer', 'scoreBeforeA', 'scoreBeforeB', 'scoreAfterA', 'scoreAfterB', 'deuce', 'timestamp']));
+    lines.push(csvRow(['game', 'ball', 'scorer', 'serve', 'serverPlayer', 'receiverPlayer', 'scoreBeforeA', 'scoreBeforeB', 'scoreAfterA', 'scoreAfterB', 'deuce']));
     var a = 0, b = 0, curG = null;
     state.points.slice().sort(function (x, y) {
       if (x.game !== y.game) return x.game - y.game;
-      return (x.t || 0) - (y.t || 0) || (x.ball || 0) - (y.ball || 0);
+      return (x.ball || 0) - (y.ball || 0);
     }).forEach(function (p) {
       if (p.game !== curG) { curG = p.game; a = 0; b = 0; }
       var sb = p.scoreBefore || { A: a, B: b };
@@ -711,22 +800,18 @@
       lines.push(csvRow([
         p.game, p.ball, p.scorer, p.serve,
         p.serverPlayer || '', p.receiverPlayer || '',
-        sb.A, sb.B, a, b, p.deuce ? 1 : 0,
-        iso(p.t)
+        sb.A, sb.B, a, b, p.deuce ? 1 : 0
       ]));
     });
     lines.push('');
 
-    /* 每局汇总表 */
+    /* 每局汇总表（已移除时长与时间点） */
     lines.push('SECTION,GAMES');
-    lines.push(csvRow(['game', 'scoreA', 'scoreB', 'winner', 'duration', 'normalPauses', 'medicalPauses', 'periods']));
+    lines.push(csvRow(['game', 'scoreA', 'scoreB', 'winner', 'normalPauses', 'medicalPauses']));
     d.games.forEach(function (g) {
       var np = g.pauses.filter(function (p) { return p.type === 'normal'; }).length;
       var mp = g.pauses.filter(function (p) { return p.type === 'medical'; }).length;
-      var periods = g.pauses.map(function (p) {
-        return p.type + ':' + p.side + '@' + mmss(p.start - (g.start || p.start)) + '-' + (p.end != null ? mmss(p.end - (g.start || p.start)) : '进行中');
-      }).join(' ');
-      lines.push(csvRow([g.no, g.score.A, g.score.B, g.winner || '', mmss(g.duration), np, mp, periods]));
+      lines.push(csvRow([g.no, g.score.A, g.score.B, g.winner || '', np, mp]));
     });
     lines.push('');
 
@@ -772,6 +857,7 @@
     activePause: activePause,
     mmss: mmss,
     exportPayload: exportPayload,
+    exportMatchData: exportMatchData,
     exportCsv: exportCsv
   };
 });

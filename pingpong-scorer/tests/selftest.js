@@ -430,8 +430,8 @@
     eq(st.consLost.B, 5, 'B 连续失分最大');
     eq(st.deficit.B, 5, 'Greatest deficit overcome：B 曾落后 5 分并获胜');
     eq(st.deficit.A, 0, '负方 Greatest deficit overcome 记 0');
-    eq(st.leadAgainst.B, 2, 'Greatest lead against：胜方 B 最大领先 2 分');
-    eq(st.leadAgainst.A, 0, '负方 Greatest lead against 记 0');
+    eq(st.maxLead.A, 5, 'Biggest lead：A 曾领先 5 分（双方各算各的）');
+    eq(st.maxLead.B, 2, 'Biggest lead：B 最大领先 2 分（不以胜/负归零）');
 
     /* 一致性交叉校验 */
     eq(st.ownWon.A + st.oppWon.A, st.points.A, 'A 得分 = 己方发球轮得分 + 对方发球轮得分');
@@ -458,7 +458,7 @@
     eq(all.points.B, 13, '全场 Points won B');
     eq(all.maxLead.A, 5, '全场 Biggest lead A 取各局最大值');
     eq(all.deficit.B, 5, '全场 Greatest deficit overcome');
-    eq(all.leadAgainst.B, 2, '全场 Greatest lead against');
+    eq(all.maxLead.B, 2, '全场 Biggest lead B（已与 Greatest lead against 合并）');
 
     /* 全场最大值不跨局：第 2 局 A 连得 2 分，全场连续得分仍为 5 */
     play(s, 'AB', T0 + 100 * STEP);
@@ -582,9 +582,11 @@
     ok(payload.games.length >= 1 && payload.games[0].score, 'JSON 应包含每局比分');
     ok(Array.isArray(payload.pauses) && payload.pauses.length === 1, 'JSON 应包含暂停记录');
     ok(payload.stats && payload.stats.match && payload.stats.match.points, 'JSON 应包含统计结果');
-    ok(payload.summary.totalDuration && payload.summary.format, 'JSON 应包含概要');
+    ok(payload.summary.format && payload.summary.gamesWon, 'JSON 应包含概要');
+    ok(!/totalDuration|durationMs|startedAt|endedAt/.test(JSON.stringify(payload)),
+      'JSON 不应再包含任何时间字段（时间改为导出时手填）');
     eq(payload.points[0].scorer, 'A', '逐球记录字段 scorer');
-    ok(isFinite(payload.points[0].t) && payload.points[0].serve, '逐球记录字段 t/serve');
+    ok(payload.points[0].serve && payload.points[0].scoreBefore, '逐球记录字段 serve/scoreBefore');
 
     var csv = E.exportCsv(s, S, t + 100000);
     ok(csv.indexOf('SECTION,POINTS') >= 0, 'CSV 应包含逐球表');
@@ -754,15 +756,67 @@
     var s3 = started({ target: 1, deuce: true });
     E.addPoint(s3, 'A', T0);
     eq(E.derive(s3, T0 + STEP).games[0].winner, 'A', 'T=1 时先到 1 分胜');
-    /* 换边阈值 */
-    [[7, 4], [11, 6], [21, 11], [1, 1]].forEach(function (p) {
-      eq(R.changeEndThreshold({ target: p[0] }), p[1], '⌈' + p[0] + '/2⌉ 应为 ' + p[1]);
+    /* 换边阈值：floor(T/2)（T=11 → 5） */
+    [[7, 3], [11, 5], [21, 10], [1, 0]].forEach(function (p) {
+      eq(R.changeEndThreshold({ target: p[0] }), p[1], '⌊' + p[0] + '/2⌋ 应为 ' + p[1]);
     });
     /* 双打：先发 A2 / 接发 B2 时的逐局递推 */
     var dcfg = R.normalizeConfig({ type: 'doubles', target: 11, deuce: true, firstServer: { player: 'A2', receiver: 'B2' } });
     eq(R.gamePlan(dcfg, 1).order.join(','), 'A2,B2,A1,B1', '第 1 局顺序');
     eq(R.gamePlan(dcfg, 2).order.join(','), 'B2,A2,B1,A1', '第 2 局顺序');
     eq(R.gamePlan(dcfg, 3).order.join(','), 'A2,B2,A1,B1', '第 3 局顺序回到第 1 局');
+  }
+
+  /* 模拟数据导出：与站点 QTTC 2026 单场 JSON 同构 */
+  function caseExportMatchData() {
+    var s = started({ format: { kind: 'bo', bestOf: 5 }, target: 11, deuce: true });
+    var t = T0;
+    t = playGameToWin(s, 'A', t);
+    t = playGameToWin(s, 'A', t);
+    t = playGameToWin(s, 'A', t);
+    var data = E.exportMatchData(s, S, {
+      id: 'qttc-2026-s-f-1',
+      startTime: '2026-11-19T18:31',
+      setDurations: [4, 3, 2],
+      totalMinutes: 17,
+      venue: 'QTTF Breeze Arena · 1号台',
+      notes: ''
+    }, t + STEP);
+
+    /* 顶层字段与 QTTC 2026 参考文件一致 */
+    eq(Object.keys(data).sort().join(','),
+      'detail,flags,id,number,order,players,score,status,winner',
+      '顶层字段应与 QTTC 2026 一致');
+    eq(Object.keys(data.detail).sort().join(','),
+      'durationMinutes,medicalTimeouts,note,playedAt,pointLog,sets,time,timeouts,totalPoints,venue',
+      'detail 字段应与 QTTC 2026 一致');
+    eq(Object.keys(data.detail.sets[0]).sort().join(','),
+      'durationMinutes,pointsLost,pointsWon', 'set 字段应与 QTTC 2026 一致');
+    eq(Object.keys(data.detail.pointLog[0]).sort().join(','),
+      'ball,deuce,game,scoreAfter,scoreBefore,scorer,serve', 'pointLog 字段应与 QTTC 2026 一致');
+
+    eq(data.id, 'qttc-2026-s-f-1', 'id 沿用填写值');
+    eq(data.players.length, 2, 'players 为两人数组');
+    eq(data.score.gamesWon, 3, '局分胜');
+    eq(data.score.gamesLost, 0, '局分负');
+    eq(data.status, 'completed', '已结束应为 completed');
+    eq(data.detail.durationMinutes, 17, '总耗时取手填值');
+    eq(data.detail.sets[0].durationMinutes, 4, '第 1 局用时应为手填 4');
+    eq(data.detail.playedAt, '2026-11-19', 'playedAt 取开赛日期');
+    eq(data.detail.time, '18:31', 'time 取开赛时刻');
+    eq(data.detail.venue, 'QTTF Breeze Arena · 1号台', 'venue 取填写值');
+    ok(data.detail.pointLog.length > 0, 'pointLog 应包含逐球记录');
+    eq(data.detail.pointLog[0].scoreAfter.A + ':' + data.detail.pointLog[0].scoreAfter.B,
+      '1:0', '首球 scoreAfter 应为 1:0');
+    /* flags：分组 + 项目类型（与 QTTC 2026 一致） */
+    eq(data.flags.join(','), 'singles', '未填分组时 flags 只含项目类型');
+    var dataG = E.exportMatchData(s, S, { group: 'f', startTime: '', setDurations: [], totalMinutes: null }, t + STEP);
+    eq(dataG.flags.join(','), 'group-f,singles', '填分组 f 时 flags 应为 group-f,singles');
+    /* 时间留空时应写 null 而不是 0 */
+    var data2 = E.exportMatchData(s, S, { startTime: '', setDurations: [], totalMinutes: null }, t + STEP);
+    eq(data2.detail.durationMinutes, null, '未填总耗时应为 null');
+    eq(data2.detail.playedAt, null, '未填开赛时间应为 null');
+    ok(/^match-\d{8}-\d{4}$/.test(data2.id), 'id 缺省时应自动生成 match-YYYYMMDD-HHmm');
   }
 
   function caseGamePointCounting() {
@@ -942,7 +996,7 @@
       ok(cards[i].querySelector('svg.chart'), '第 ' + (i + 1) + ' 张卡片应含双折线图');
       ok(cards[i].querySelectorAll('.mini-stats > div').length >= 20, '第 ' + (i + 1) + ' 张卡片应含单局统计摘要');
       ok(/胜方/.test(cards[i].textContent), '卡片应含胜方信息');
-      ok(/局时长/.test(cards[i].textContent), '卡片应含局时长');
+      ok(!/局时长|开始 \d/.test(cards[i].textContent), '卡片不应再含任何时间（计时已移除）');
     }
     var d = E.derive(P.state);
     eq(d.outcome, 'draw', 'K=4 打满 2:2 应平局');
@@ -1104,15 +1158,15 @@
     var d = E.derive(P.state);
     eq(d.curGameNo, 3, '应进入第 3 局（决胜局）');
     ok(d.changeEnd.applicable, 'BO 决胜局应适用换边提示');
-    eq(d.changeEnd.threshold, 6, '目标分 11 时换边阈值为 ⌈11/2⌉ = 6');
-    ok(!d.changeEnd.reached, '尚未到 6 分不应提示');
+    eq(d.changeEnd.threshold, 5, '目标分 11 时换边阈值为 ⌊11/2⌋ = 5');
+    ok(!d.changeEnd.reached, '尚未到 5 分不应提示');
     var guard = 0;
     while (!E.derive(P.state).changeEnd.reached && guard++ < 30) P.autoPoint('A');
     P.render();
     var d2 = E.derive(P.state);
-    ok(d2.changeEnd.reached, '一方到 6 分后应提示换边');
+    ok(d2.changeEnd.reached, '一方到 5 分后应提示换边');
     ok(!document.getElementById('changeEndBanner').hidden, 'UI：应显示换边提示横幅');
-    eq(d2.currentGame.score.A, 6, 'A 应为 6 分');
+    eq(d2.currentGame.score.A, 5, 'A 应为 5 分');
     /* 换边不改发球顺序、不改数据 */
     var serveBefore = d2.serve.serverTeam + '/' + d2.serve.serverPlayer;
     document.getElementById('btnAckChangeEnd').click();
@@ -1290,22 +1344,19 @@
   }
 
   function domLiveDuration() {
-    /* 进行中局的“单局”tab 时长必须实时，而不是 00:00 */
+    /* 计时已移除：界面不应再有总时长/单局时长/暂停累计，统计行也不含时长 */
     var snap = appSnapshot();
     P.load(E.newState({ target: 11, deuce: true }));
     P.startMatch();
     P.clickScoreNow('A');
     P.render();
-    /* 把该局开始时间人为提前 90 秒，模拟已进行了 90 秒 */
-    P.state.gameStarts[1] = Date.now() - 90000;
-    P.render();
-    var d = E.derive(P.state);
-    eq(d.games[0].duration, 90000, '进行中局时长应为 开始→此刻（90 秒）');
-    eq(document.getElementById('tabGame').disabled, false, '单局 tab 可用');
+    ['timerMatch', 'timerGame', 'pauseNormalTotal', 'pauseMedicalTotal'].forEach(function (id) {
+      eq(document.getElementById(id), null, 'UI：不应再存在 ' + id + ' 元素');
+    });
     document.getElementById('tabGame').click();
     var txt = document.getElementById('statsDuration').textContent;
-    eq(txt.indexOf('00:00') < 0, true, 'UI：进行中局的单局 tab 不应显示 00:00');
-    eq(txt.indexOf('01:30') >= 0, true, 'UI：进行中局的单局 tab 应显示 01:30');
+    eq(/时长|00:00|01:30/.test(txt), false, 'UI：统计行不应出现任何时长');
+    eq(/局分/.test(txt), true, 'UI：统计行仍应显示局分');
     restoreApp(snap.saved, snap.raw);
     P.render();
   }
@@ -1409,7 +1460,8 @@
       ['回归 BO5/BO7 局数、加球关闭先到 T 胜、T=1、换边阈值、双打逐局递推', caseFormatsAndDeuceOff],
       ['回归 局间休息 1 分钟倒计时（不锁分、不计入单局时长）', caseIntervalCountdown],
       ['回归 姓名可清空重输（空串保留，仅展示/开始时回退默认名）', caseNameEditing],
-      ['回归 局点/赛点按“机会”分方计数（10:7 第1个 → 10:8 第2个）', caseGamePointCounting]
+      ['回归 局点/赛点按“机会”分方计数（10:7 第1个 → 10:8 第2个）', caseGamePointCounting],
+      ['模拟数据导出：与 QTTC 2026 单场数据结构同构（含手填时间）', caseExportMatchData]
     ];
     var onEach = doc ? function (s) { updatePanel(doc, s); } : null;
     for (var i = 0; i < queue.length; i++) {
@@ -1424,12 +1476,12 @@
         ['验收6 UI：医疗暂停正计时与手动结束', domCase6],
         ['验收9 UI：localStorage 刷新恢复', domCase9],
         ['验收12 UI：防连点/长按/快捷键/换边/二次确认', domCase12],
-        ['验收12b UI：BO 决胜局换边提示阈值 ⌈T/2⌉', domChangeEnd],
+        ['验收12b UI：BO 决胜局换边提示阈值 ⌊T/2⌋', domChangeEnd],
         ['验收10 UI：导出内容与 Blob 下载能力', domExport],
         ['验收11 UI：结束后按钮锁定、可查看与导出', domCase11],
         ['回归 UI：弹窗/横幅等 hidden 元素不被 CSS display 点亮', domHiddenOverlays],
         ['回归 UI：首屏默认加球开启与配置写回', domDefaults],
-        ['回归 UI：进行中局的单局 tab 时长实时显示', domLiveDuration],
+        ['回归 UI：计时已移除（无时长元素、统计行不含时长）', domLiveDuration],
         ['回归 UI：普通暂停仅死球可用（0:0/局间/结束后禁用）', domPauseTiming],
         ['回归 UI：姓名可清空重输、空名回退默认名', domNameEditing],
         ['回归 UI：局间休息 1 分钟倒计时 + 暂停倒计时放大显示', domIntervalAndCountdown]
