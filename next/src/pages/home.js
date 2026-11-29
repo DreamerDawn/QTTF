@@ -48,17 +48,35 @@ function recordedMatchCount(event) {
   return seen.size;
 }
 
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** 轮播大卡片的日期写法：DD MON — DD MON，如 08 APR — 21 MAY。 */
+function slideDateRange(event) {
+  const part = (value) => {
+    const matched = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!matched) return '';
+    const month = MONTHS[Number(matched[2]) - 1];
+    return month ? `${matched[3]} ${month}` : '';
+  };
+  const start = part(event?.meta?.dateRange?.start);
+  const end = part(event?.meta?.dateRange?.end);
+  return start && end ? `${start} — ${end}` : '';
+}
+
+const DATE_CHIP = /^(\d{2}\.\d{2}-\d{2}\.\d{2}|\d{2} [A-Z]{3} — \d{2} [A-Z]{3})$/;
+
 /**
- * 轮播卡片上的元信息。QTTC 用实时数据覆盖静态文案，
+ * 轮播卡片上的元信息。用实时数据覆盖静态文案，
  * 避免首页写着「1 场已录入」而赛事页已经有 13 场。
  */
 function slideMeta(slide, event) {
   const items = [...(slide.meta || [])];
-  if (slide.feature !== 'qttc' || !event) return items;
-  const range = dateRangeTag(event);
+  if (!event) return items;
+  if (slide.feature !== 'qttc' && slide.feature !== 'xtcf') return items;
+  const range = slideDateRange(event);
   const count = recordedMatchCount(event);
   return items.map((item) => {
-    if (/^\d{2}\.\d{2}-\d{2}\.\d{2}$/.test(item) && range) return range;
+    if (DATE_CHIP.test(item) && range) return range;
     if (/场已录入$/.test(item)) return `${count} 场已录入`;
     return item;
   });
@@ -192,7 +210,7 @@ function renderHome(data, container) {
             el('span', { text: titleTail }),
           ]),
           el('p', { class: 'carousel__desc', text: slide.description }),
-          el('div', { class: 'carousel__qttc-meta' }, slideMeta(slide, qttc2026Event).map((item) =>
+          el('div', { class: 'carousel__qttc-meta' }, slideMeta(slide, slide.feature === 'xtcf' ? xtcEvent : qttc2026Event).map((item) =>
             el('span', { class: 'carousel__qttc-chip', text: item }),
           )),
           el('div', { class: 'carousel__actions' }, [
