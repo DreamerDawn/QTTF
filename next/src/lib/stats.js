@@ -189,8 +189,11 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
       if (b.pointDiff !== a.pointDiff) return b.pointDiff - a.pointDiff;
       return a.name.localeCompare(b.name, 'zh-Hans-CN');
     }
+    // BO 小组：胜 3 分、负 1 分，积分是第一排序依据。
+    const pointsA = a.wins * 3 + a.losses;
+    const pointsB = b.wins * 3 + b.losses;
+    if (pointsB !== pointsA) return pointsB - pointsA;
     if (b.wins !== a.wins) return b.wins - a.wins;
-    if (a.losses !== b.losses) return a.losses - b.losses;
     if (b.setDiff !== a.setDiff) return b.setDiff - a.setDiff;
     if (b.pointDiff !== a.pointDiff) return b.pointDiff - a.pointDiff;
     const directA = a.direct[b.name] || 0;

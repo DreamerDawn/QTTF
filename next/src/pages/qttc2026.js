@@ -123,6 +123,12 @@ function emptyDraw(kind) {
   ]);
 }
 
+/**
+ * 小组积分规则（BO 小组）：
+ * 胜 3 分、负 1 分、弃赛 0 分。积分是第一排序依据。
+ */
+const TABLE_POINTS = { win: 3, loss: 1, default: 0 };
+
 function standingsRows(category, group, format) {
   const rows = new Map();
   const fixed = format?.type === 'fixed';
@@ -133,10 +139,12 @@ function standingsRows(category, group, format) {
       rows.set(name, {
         name,
         tier: participant?.tier || '—',
+        seed: participant?.seed ?? null,
         played: 0,
         wins: 0,
         draws: 0,
         losses: 0,
+        defaults: 0,
         gamesFor: 0,
         gamesAgainst: 0,
         pointsFor: 0,
@@ -180,12 +188,26 @@ function standingsRows(category, group, format) {
     } else if (match.winner === p1) {
       row1.wins += 1;
       row2.losses += 1;
-      row1.tablePoints += 3;
+      row1.tablePoints += TABLE_POINTS.win;
+      row2.tablePoints += TABLE_POINTS.loss;
     } else if (match.winner === p2) {
       row2.wins += 1;
       row1.losses += 1;
-      row2.tablePoints += 3;
+      row2.tablePoints += TABLE_POINTS.win;
+      row1.tablePoints += TABLE_POINTS.loss;
     }
+  });
+
+  // 弃赛单独计分：胜方 3 分，弃赛方 0 分（不计负场 1 分）。
+  (group.matches || []).forEach((match) => {
+    if (String(match.status || '').toLowerCase() !== 'default') return;
+    if (match.players?.length !== 2) return;
+    const [p1, p2] = match.players;
+    const loser = [p1, p2].find((name) => name !== match.winner);
+    if (!loser) return;
+    const winnerRow = ensure(match.winner);
+    const loserRow = ensure(loser);
+    loserRow.defaults = (loserRow.defaults || 0) + 1;
   });
 
   const headToHead = (a, b) => {
@@ -220,11 +242,14 @@ function standingsRows(category, group, format) {
       }
       if (b.tablePoints !== a.tablePoints) return b.tablePoints - a.tablePoints;
       if (b.wins !== a.wins) return b.wins - a.wins;
-      if (b.played !== a.played) return b.played - a.played;
       if (b.gameDiff !== a.gameDiff) return b.gameDiff - a.gameDiff;
       if (b.pointDiff !== a.pointDiff) return b.pointDiff - a.pointDiff;
-      if (a.played === 0 && b.played === 0 && a.tier !== b.tier) {
-        return tierRank(a.tier) - tierRank(b.tier);
+      const direct = headToHead(a, b);
+      if (direct !== 0) return -direct;
+      if (a.played === 0 && b.played === 0) {
+        const seedA = a.seed ?? Number.POSITIVE_INFINITY;
+        const seedB = b.seed ?? Number.POSITIVE_INFINITY;
+        if (seedA !== seedB) return seedA - seedB;
       }
       return a.name.localeCompare(b.name, 'zh-Hans-CN');
     })

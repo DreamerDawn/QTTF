@@ -206,30 +206,39 @@
             {
               "id": "singles-a",
               "name": "A组",
-              "matches": []
+              "matches": [
+                "qttc-2026-s-a-1",
+                "qttc-2026-s-a-2"
+              ]
             },
             {
               "id": "singles-b",
               "name": "B组",
               "matches": [
-                "qttc-2026-s-b-1"
+                "qttc-2026-s-b-1",
+                "qttc-2026-s-b-2"
               ]
             },
             {
               "id": "singles-c",
               "name": "C组",
-              "matches": []
+              "matches": [
+                "qttc-2026-s-c-1"
+              ]
             },
             {
               "id": "singles-d",
               "name": "D组",
-              "matches": []
+              "matches": [
+                "qttc-2026-s-d-1"
+              ]
             },
             {
               "id": "singles-e",
               "name": "E组",
               "matches": [
-                "qttc-2026-s-e-1"
+                "qttc-2026-s-e-1",
+                "qttc-2026-s-e-2"
               ]
             },
             {
@@ -359,13 +368,16 @@
               "id": "doubles-b",
               "name": "B组",
               "matches": [
-                "qttc-2026-d-b-1"
+                "qttc-2026-d-b-1",
+                "qttc-2026-d-b-2"
               ]
             },
             {
               "id": "doubles-c",
               "name": "C组",
-              "matches": []
+              "matches": [
+                "qttc-2026-d-c-1"
+              ]
             }
           ],
           "format": {
