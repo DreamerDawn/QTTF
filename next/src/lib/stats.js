@@ -206,6 +206,8 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
   const PENDING_LABELS = ['待定'];
   const medals = Number(options.medals) || 0;
   const pendingCount = Number(options.pendingAdvance) || 0;
+  // 小组可自定义晋级标记文案（如「入选」），默认「✓」。
+  const advanceLabel = options.advanceLabel || '✓';
   return ranked.map((player, index) => ({
     ...player,
     position: index + 1,
@@ -214,7 +216,7 @@ export function calcGroupRanking(matches, memberNames, participants = [], format
       (medals > 0 && index < medals
         ? MEDAL_LABELS[index]
         : advanceCount > 0 && index < advanceCount
-          ? '✓'
+          ? advanceLabel
           : pendingCount > 0 && index >= advanceCount && index < advanceCount + pendingCount
             ? PENDING_LABELS[index - advanceCount] || '待定'
             : ''),
@@ -257,6 +259,7 @@ export function groupRows(event, group, format = null) {
     advance: group.advance,
     medals: group.medals,
     pendingAdvance: group.pendingAdvance,
+    advanceLabel: group.advanceLabel,
   });
 }
 

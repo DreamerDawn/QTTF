@@ -3,14 +3,14 @@
   "number": 6,
   "order": 6,
   "players": [
-    "郭东珉",
-    "陈子扬"
+    "陈子扬",
+    "郭东珉"
   ],
   "score": {
     "gamesWon": 1,
     "gamesLost": 3
   },
-  "winner": "陈子扬",
+  "winner": "郭东珉",
   "status": "completed",
   "flags": [],
   "detail": {

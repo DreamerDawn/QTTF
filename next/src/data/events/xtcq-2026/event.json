@@ -126,39 +126,27 @@
     "list": [
       {
         "name": "陈金森",
-        "label": "R8 胜者",
-        "variant": "first",
-        "note": "四分之一决赛 3–1 胜赵久龄"
+        "label": "小组赛第一"
       },
       {
         "name": "朱恩骏",
-        "label": "R8 胜者",
-        "variant": "first",
-        "note": "四分之一决赛 3–2 胜邹雨岑"
+        "label": "小组赛第一"
       },
       {
         "name": "肖逸轩",
-        "label": "R8 胜者",
-        "variant": "first",
-        "note": "四分之一决赛 3–0 胜陈子扬"
-      },
-      {
-        "name": "谢承宇",
-        "label": "R8 胜者",
-        "variant": "first",
-        "note": "四分之一决赛 3–1 胜郭东珉"
+        "label": "小组赛第一"
       },
       {
         "name": "郭东珉",
-        "label": "附加赛第一",
-        "variant": "second",
-        "note": "第二阶段附加赛 2胜0平0负"
+        "label": "小组赛第一"
       },
       {
-        "name": "陈子扬",
-        "label": "附加赛第二",
-        "variant": "second",
-        "note": "第二阶段附加赛 1胜1平1负"
+        "name": "赵久龄",
+        "label": "小组赛第二"
+      },
+      {
+        "name": "刘函宇",
+        "label": "小组赛第二"
       }
     ]
   },
@@ -235,7 +223,8 @@
                 "xtc-2026-s1-g2l-2",
                 "xtc-2026-s1-g2l-3"
               ],
-              "advance": 2
+              "advance": 2,
+              "advanceLabel": "入选"
             }
           ]
         },
