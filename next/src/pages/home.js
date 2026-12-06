@@ -468,23 +468,29 @@ function highlightSections(events) {
   const today = new Date();
   const dayLabel = `${today.getMonth() + 1} 月 ${today.getDate()} 日`;
 
-  const history = createHighlightSection({
-    variant: 'history',
-    eyebrow: 'On This Day',
-    title: '历史上的今天',
-    hint: `${dayLabel} · 往年的同一天`,
-    items: matchesOnThisDay(events, today),
-  });
+  // 这两块是附加内容：任何异常都不应连累首页其余部分。
+  try {
+    const history = createHighlightSection({
+      variant: 'history',
+      eyebrow: 'On This Day',
+      title: '历史上的今天',
+      hint: `${dayLabel} · 往年的同一天`,
+      items: matchesOnThisDay(events, today),
+    });
 
-  const review = createHighlightSection({
-    variant: 'review',
-    eyebrow: 'Best Matches',
-    title: '精彩比赛回顾',
-    hint: '深轮次与决胜局 · 每日更新',
-    items: highlightMatches(events, today, 6),
-  });
+    const review = createHighlightSection({
+      variant: 'review',
+      eyebrow: 'Best Matches',
+      title: '精彩比赛回顾',
+      hint: '深轮次与决胜局 · 每日更新',
+      items: highlightMatches(events, today, 6),
+    });
 
-  return [history, review].filter(Boolean);
+    return [history, review].filter(Boolean);
+  } catch (error) {
+    console.warn('首页精选卡片渲染失败，已跳过：', error);
+    return [];
+  }
 }
 
 async function main() {
