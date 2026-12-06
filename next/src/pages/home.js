@@ -482,8 +482,8 @@ function highlightSections(events) {
       variant: 'review',
       eyebrow: 'Best Matches',
       title: '精彩比赛回顾',
-      hint: '深轮次与决胜局 · 每日更新',
-      items: highlightMatches(events, today, 6),
+      hint: '深轮次与决胜局 · 每日随机 2 场',
+      items: highlightMatches(events, today, 2),
     });
 
     return [history, review].filter(Boolean);

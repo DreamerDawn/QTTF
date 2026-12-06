@@ -118,7 +118,7 @@ export function matchesOnThisDay(events, today = new Date()) {
       || (a.eventName || '').localeCompare(b.eventName || '', 'zh-Hans-CN'));
 }
 
-/** 稳定散列：让同一天的选择固定、不同天有变化。 */
+/** 稳定散列：把比赛 id 打散成固定顺序，供每日轮转使用。 */
 function hashSeed(text) {
   let hash = 5381;
   for (let index = 0; index < text.length; index += 1) {
@@ -127,28 +127,25 @@ function hashSeed(text) {
   return hash;
 }
 
-function dateSeed(today) {
-  const pad = (value) => String(value).padStart(2, '0');
-  return `${today.getFullYear()}${pad(today.getMonth() + 1)}${pad(today.getDate())}`;
-}
-
 /**
- * 精彩比赛回顾：深轮次或打满决胜局的比赛。
- * 同一天内顺序固定（按日期种子散列），换天自动换一批。
+ * 精彩比赛回顾：深轮次或打满决胜局的比赛，每天抽取若干场。
+ *
+ * 候选池由「深轮次 / 决胜局」筛选；展示时按比赛 id 做稳定散列排序，
+ * 再按“当天序号 × 数量”取一个滑动窗口：
+ * - 同一天内固定，刷新不变
+ * - 相邻两天一定不同，且会把候选池轮一遍后重新开始
  */
-export function highlightMatches(events, today = new Date(), limit = 6) {
-  const seed = dateSeed(today);
-  const candidates = collectMatchEntries(events).filter((entry) => {
-    const status = String(entry.match.status || '').toLowerCase();
-    if (status !== 'completed' && status !== 'draw') return false;
-    const deciding = isDecidingGame(entry.match, entry.format);
-    return entry.roundWeight > 0 || deciding;
-  });
-
-  return candidates
+export function highlightMatches(events, today = new Date(), limit = 2) {
+  const size = Math.max(0, limit);
+  const candidates = collectMatchEntries(events)
+    .filter((entry) => {
+      const status = String(entry.match.status || '').toLowerCase();
+      if (status !== 'completed' && status !== 'draw') return false;
+      const deciding = isDecidingGame(entry.match, entry.format);
+      return entry.roundWeight > 0 || deciding;
+    })
     .map((entry) => {
       const deciding = isDecidingGame(entry.match, entry.format);
-      const weight = entry.roundWeight + (deciding ? 2 : 0);
       const badges = [];
       if (/铜牌/.test(entry.roundName)) badges.push('铜牌赛');
       else if (/半决赛/.test(entry.roundName)) badges.push('半决赛');
@@ -157,15 +154,28 @@ export function highlightMatches(events, today = new Date(), limit = 6) {
       return {
         ...entry,
         deciding,
-        weight,
+        weight: entry.roundWeight + (deciding ? 2 : 0),
         badges,
-        rank: hashSeed(`${seed}:${entry.match?.id || entry.route}`),
+        order: hashSeed(entry.match?.id || entry.route || ''),
         dateLabel: formatDateLabel(entry.playedAt),
         score: entry.match.score || null,
         winner: entry.match.winner || null,
         status: entry.match.status || '',
       };
     })
-    .sort((a, b) => b.weight - a.weight || a.rank - b.rank)
-    .slice(0, limit);
+    .sort((a, b) => a.order - b.order);
+
+  if (!size || candidates.length === 0) return [];
+  if (candidates.length <= size) return candidates;
+
+  // 以 1970-01-01 为基点算天数，作为轮转步数。
+  const dayIndex = Math.floor(
+    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000,
+  );
+  const start = (dayIndex * size) % candidates.length;
+  const picked = [];
+  for (let offset = 0; offset < size; offset += 1) {
+    picked.push(candidates[(start + offset) % candidates.length]);
+  }
+  return picked;
 }
