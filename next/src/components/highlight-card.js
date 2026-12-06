@@ -26,9 +26,15 @@ function buildTile(entry, variant) {
     ? `${entry.dateLabel} · 同日`
     : `${entry.dateLabel || '日期待定'}${entry.stageName ? ` · ${entry.stageName}` : ''}`;
 
+  // 直接落到该场详情：赛事页读取 #match=<id> 后自动打开弹窗。
+  // 这里内联拼 hash，避免把详情弹窗的代码拉进首页包。
+  const href = entry.match?.id
+    ? `${sitePath(entry.route)}#match=${encodeURIComponent(entry.match.id)}`
+    : sitePath(entry.route);
+
   return el('a', {
     class: `highlight-tile highlight-tile--${variant}`,
-    href: sitePath(entry.route),
+    href,
     'aria-label': `${entry.eventName} ${entry.roundName}，${players.join(' 对 ')}，比分 ${wonFirst ?? 0}–${lostFirst ?? 0}`,
   }, [
     badges?.length

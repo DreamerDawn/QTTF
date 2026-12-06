@@ -3,7 +3,7 @@ import { createBadge } from '../components/badge.js';
 import { createBracket } from '../components/bracket.js';
 import { createMatchCard } from '../components/match-card.js';
 import { createTeamMatchCard } from '../components/team-tie.js';
-import { openMatchDialog } from '../components/match-dialog.js';
+import { findEventMatch, openMatchFromHash, openMatchWithHash } from '../lib/match-links.js';
 import { participantsSection } from '../components/participants.js';
 import { createTable } from '../components/table.js';
 import { createTabs } from '../components/tabs.js';
@@ -388,7 +388,7 @@ function scopeStats(scope, event) {
 
 function renderEventDetail(event, container) {
   const totalStats = eventStats(event);
-  const onOpen = (match, context) => openMatchDialog(match, context);
+  const onOpen = (match, context) => openMatchWithHash(match, context);
   const poster = event.meta.theme === 'red-gold';
 
   const categories = event.categories || [];
@@ -624,6 +624,8 @@ async function main() {
       return;
     }
     renderEventDetail(event, container);
+    // 首页卡片等外链会带 #match=<id> 直达某场比赛
+    openMatchFromHash((matchId) => findEventMatch(event, matchId));
   } catch (error) {
     setError(container, error);
   }

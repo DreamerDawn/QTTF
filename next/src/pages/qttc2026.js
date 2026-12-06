@@ -2,7 +2,7 @@ import { mountShell, setPageTitle } from '../components/layout.js';
 import { createBadge } from '../components/badge.js';
 import { createGuTrophy } from '../components/gu-trophy.js';
 import { createMatchCard } from '../components/match-card.js';
-import { openMatchDialog } from '../components/match-dialog.js';
+import { findEventMatch, openMatchFromHash, openMatchWithHash } from '../lib/match-links.js';
 import { participantsSection } from '../components/participants.js';
 import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
@@ -794,7 +794,7 @@ function rosterSection(event) {
 
 function renderEvent(event, container) {
   setPageTitle(event.meta.name);
-  const onOpen = (match, context) => openMatchDialog(match, context);
+  const onOpen = (match, context) => openMatchWithHash(match, context);
   container.replaceChildren(
     hero(event),
     facts(event),
@@ -824,6 +824,8 @@ async function main() {
       return;
     }
     renderEvent(event, container);
+    // 首页卡片等外链会带 #match=<id> 直达某场比赛
+    openMatchFromHash((matchId) => findEventMatch(event, matchId));
   } catch (error) {
     setError(container, error);
   }

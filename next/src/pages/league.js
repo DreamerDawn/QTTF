@@ -1,7 +1,7 @@
 import { mountShell, setPageTitle } from '../components/layout.js';
 import { createBadge, createFormBadges } from '../components/badge.js';
 import { createMatchCard } from '../components/match-card.js';
-import { openMatchDialog } from '../components/match-dialog.js';
+import { findLeagueMatch, openMatchFromHash, openMatchWithHash } from '../lib/match-links.js';
 import { createTable } from '../components/table.js';
 import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
@@ -317,7 +317,7 @@ function renderLeague(league, container) {
           createMatchCard(
             match,
             { stageName: league.shortName, roundName: round.label, date: round.date },
-            (item, context) => openMatchDialog(item, context),
+            (item, context) => openMatchWithHash(item, context),
           ),
         ),
       );
@@ -371,6 +371,8 @@ async function main() {
       return;
     }
     renderLeague(league, container);
+    // 带 #match=<id> 时直达该场比赛
+    openMatchFromHash((matchId) => findLeagueMatch(league, matchId));
   } catch (error) {
     setError(container, error);
   }
