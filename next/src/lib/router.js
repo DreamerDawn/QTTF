@@ -1,9 +1,14 @@
 /**
  * 站点全部内部链接都经过这里，确保 GitHub Pages 子路径部署时不丢 base。
  */
-const BASE = import.meta.env.BASE_URL.endsWith('/')
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
+let RAW_BASE = '/';
+try {
+  RAW_BASE = import.meta.env.BASE_URL || '/';
+} catch {
+  // Node 环境（校验脚本、单测）没有 import.meta.env，退回根路径。
+}
+
+const BASE = RAW_BASE.endsWith('/') ? RAW_BASE : `${RAW_BASE}/`;
 
 export const baseUrl = BASE;
 

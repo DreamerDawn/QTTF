@@ -1,5 +1,7 @@
 import { mountShell, setPageTitle } from '../components/layout.js';
 import { createGuTrophy } from '../components/gu-trophy.js';
+import { createHighlightSection } from '../components/highlight-card.js';
+import { highlightMatches, matchesOnThisDay } from '../lib/history-highlights.js';
 import { createTabs } from '../components/tabs.js';
 import { createVisitCounter } from '../components/visit-counter.js';
 import { loadingState, setError } from '../components/status.js';
@@ -450,10 +452,39 @@ function renderHome(data, container) {
   container.replaceChildren(
     el('h1', { class: 'visually-hidden', text: `${site.site.name} · ${site.site.fullName}` }),
     carousel,
+    ...highlightSections(events),
     features,
     toolsSection(homeTools()),
     intro,
   );
+}
+
+/**
+ * 首页两张滚动大卡片：
+ * - 历史上的今天：往年同月同日的比赛，没有则整块不渲染
+ * - 精彩比赛回顾：深轮次或打满决胜局的比赛，按当天日期固定一批
+ */
+function highlightSections(events) {
+  const today = new Date();
+  const dayLabel = `${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+  const history = createHighlightSection({
+    variant: 'history',
+    eyebrow: 'On This Day',
+    title: '历史上的今天',
+    hint: `${dayLabel} · 往年的同一天`,
+    items: matchesOnThisDay(events, today),
+  });
+
+  const review = createHighlightSection({
+    variant: 'review',
+    eyebrow: 'Best Matches',
+    title: '精彩比赛回顾',
+    hint: '深轮次与决胜局 · 每日更新',
+    items: highlightMatches(events, today, 6),
+  });
+
+  return [history, review].filter(Boolean);
 }
 
 async function main() {

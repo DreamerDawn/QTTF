@@ -402,6 +402,192 @@
   gap: var(--space-4);
 }
 
+/* =========================================================
+   首页滚动大卡片（历史上的今天 / 精彩比赛回顾）
+   ========================================================= */
+.highlight-card {
+  position: relative;
+  padding: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  transform: var(--glass-composite);
+}
+
+.highlight-card__rail-wrap {
+  position: relative;
+}
+
+.highlight-rail {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: 2px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.highlight-rail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.highlight-tile {
+  display: grid;
+  flex: 0 0 clamp(15rem, 24vw, 18rem);
+  gap: 6px;
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  scroll-snap-align: start;
+  text-decoration: none;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.highlight-tile:hover,
+.highlight-tile:focus-visible {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+}
+
+.highlight-tile__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.highlight-tile__badge {
+  padding: 1px 7px;
+  border: 1px solid var(--accent-border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.highlight-tile--history .highlight-tile__badge {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.highlight-tile__context {
+  color: var(--text-subtle);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+.highlight-tile__round {
+  color: var(--text-strong);
+  font-size: var(--text-sm);
+  font-weight: 750;
+}
+
+.highlight-tile__board {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.highlight-tile__player {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.highlight-tile__player.is-winner {
+  color: var(--text-strong);
+  font-weight: 750;
+}
+
+.highlight-tile__player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.highlight-tile__player-games {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.highlight-tile__meta {
+  margin-top: 4px;
+  color: var(--text-subtle);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.highlight-card__nav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.highlight-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--nav-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-strong);
+  font-size: 1rem;
+  line-height: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.highlight-nav[hidden] {
+  display: none;
+}
+
+.highlight-nav:first-child {
+  left: -6px;
+}
+
+.highlight-nav:last-child {
+  right: -6px;
+}
+
+.highlight-nav:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+@media (--bp-nav) {
+  .highlight-tile {
+    flex-basis: min(78vw, 17rem);
+  }
+
+  .highlight-nav:first-child {
+    left: 0;
+  }
+
+  .highlight-nav:last-child {
+    right: 0;
+  }
+}
+
 .feature-card {
   --feature-accent: var(--accent);
   position: relative;
