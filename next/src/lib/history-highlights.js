@@ -144,25 +144,14 @@ export function highlightMatches(events, today = new Date(), limit = 2) {
       const deciding = isDecidingGame(entry.match, entry.format);
       return entry.roundWeight > 0 || deciding;
     })
-    .map((entry) => {
-      const deciding = isDecidingGame(entry.match, entry.format);
-      const badges = [];
-      if (/铜牌/.test(entry.roundName)) badges.push('铜牌赛');
-      else if (/半决赛/.test(entry.roundName)) badges.push('半决赛');
-      else if (entry.roundWeight >= 3) badges.push('决赛');
-      if (deciding) badges.push('决胜局');
-      return {
-        ...entry,
-        deciding,
-        weight: entry.roundWeight + (deciding ? 2 : 0),
-        badges,
-        order: hashSeed(entry.match?.id || entry.route || ''),
-        dateLabel: formatDateLabel(entry.playedAt),
-        score: entry.match.score || null,
-        winner: entry.match.winner || null,
-        status: entry.match.status || '',
-      };
-    })
+    .map((entry) => ({
+      ...entry,
+      order: hashSeed(entry.match?.id || entry.route || ''),
+      dateLabel: formatDateLabel(entry.playedAt),
+      score: entry.match.score || null,
+      winner: entry.match.winner || null,
+      status: entry.match.status || '',
+    }))
     .sort((a, b) => a.order - b.order);
 
   if (!size || candidates.length === 0) return [];

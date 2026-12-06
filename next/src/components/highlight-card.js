@@ -15,9 +15,10 @@ function buildTile(entry, variant) {
   const lostFirst = Number(score.gamesLost);
   const isDraw = String(entry.status || '').toLowerCase() === 'draw';
 
+  // 「历史上的今天」用「N 年前」交代时间关系；「精彩比赛回顾」不再挂轮次标签。
   const badges = variant === 'history'
     ? [entry.yearsAgo === 1 ? '1 年前' : `${entry.yearsAgo} 年前`]
-    : entry.badges;
+    : null;
 
   const context = [entry.eventName, entry.categoryName].filter(Boolean).join(' · ');
 

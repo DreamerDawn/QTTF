@@ -482,7 +482,7 @@ function highlightSections(events) {
       variant: 'review',
       eyebrow: 'Best Matches',
       title: '精彩比赛回顾',
-      hint: '深轮次与决胜局 · 每日随机 2 场',
+      hint: '每日随机 2 场',
       items: highlightMatches(events, today, 2),
     });
 
