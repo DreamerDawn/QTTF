@@ -1,8 +1,9 @@
 /**
  * 首页「历史上的今天」与「精彩比赛回顾」的检索逻辑。
  *
- * 纯前端、无后端：把全部赛事的比赛摊平成条目后筛选，
- * 结果只由数据与当天日期决定，因此同一天内所有访客看到的内容一致。
+ * 输入是构建时生成的轻量摘要索引（src/data/events/highlights.json），
+ * 每条记录只含日期、轮次、比分等字段——比赛详情（含逐球日志）按需加载，
+ * 首页不必为这两个功能下载全部比赛文件。
  *
  * 这里不拼接 URL，也不依赖 Vite 的 import.meta，便于在 Node 中直接单测。
  */
@@ -21,66 +22,22 @@ export function deepRoundWeight(name) {
 }
 
 /** 是否打到了决胜局（仅限 best-of 赛制，如 BO5 的 3–2、BO3 的 2–1）。 */
-export function isDecidingGame(match, format) {
-  if (format?.type !== 'best-of') return false;
-  const games = Number(format.games) || 0;
+export function isDecidingGame(entry) {
+  if (entry?.formatType !== 'best-of') return false;
+  const games = Number(entry.formatGames) || 0;
   if (games < 2) return false;
   const need = Math.ceil(games / 2);
-  const won = Number(match?.score?.gamesWon) || 0;
-  const lost = Number(match?.score?.gamesLost) || 0;
+  const won = Number(entry?.score?.gamesWon) || 0;
+  const lost = Number(entry?.score?.gamesLost) || 0;
   const high = Math.max(won, lost);
   const low = Math.min(won, lost);
   return high === need && low === need - 1;
-}
-
-/** 把赛事数据摊平成比赛条目，带上赛事、阶段、轮次上下文。 */
-export function collectMatchEntries(events) {
-  const entries = [];
-  (events?.events || []).forEach((event) => {
-    const stages = [
-      ...(event.stages || []).map((stage) => ({ stage, category: null })),
-      ...(event.categories || []).flatMap((category) =>
-        (category.stages || []).map((stage) => ({ stage, category }))),
-    ];
-
-    stages.forEach(({ stage, category }) => {
-      const isGroup = stage.type === 'group';
-      const blocks = isGroup ? (stage.groups || []) : (stage.rounds || []);
-      blocks.forEach((block, blockIndex) => {
-        const roundName = block.name || '';
-        const matches = (block.matches || []).filter(Boolean);
-        matches.forEach((match) => {
-          entries.push({
-            event,
-            eventId: event.id,
-            eventName: event.meta?.name || event.id,
-            route: event.route,
-            categoryName: category?.name || '',
-            stageName: stage.name || '',
-            stageType: stage.type,
-            roundName,
-            roundWeight: isGroup ? 0 : deepRoundWeight(roundName),
-            blockIndex,
-            blockCount: blocks.length,
-            format: stage.format || null,
-            match,
-            playedAt: match.detail?.playedAt || '',
-          });
-        });
-      });
-    });
-  });
-  return entries;
 }
 
 function parts(date) {
   const matched = String(date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!matched) return null;
   return { year: Number(matched[1]), month: Number(matched[2]), day: Number(matched[3]) };
-}
-
-function sameMonthDay(a, b) {
-  return a.month === b.month && a.day === b.day;
 }
 
 function formatDateLabel(date) {
@@ -94,14 +51,14 @@ function formatDateLabel(date) {
  * 历史上的今天：往年同月同日的比赛。
  * 当天没有往年同日比赛时返回空数组，调用方据此整块隐藏。
  */
-export function matchesOnThisDay(events, today = new Date()) {
+export function matchesOnThisDay(entries, today = new Date()) {
   const current = { year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() };
-  return collectMatchEntries(events)
+  return (entries || [])
     .filter((entry) => {
       const parsed = parts(entry.playedAt);
       if (!parsed) return false;
       if (parsed.year >= current.year) return false;
-      return sameMonthDay(parsed, current);
+      return parsed.month === current.month && parsed.day === current.day;
     })
     .map((entry) => {
       const parsed = parts(entry.playedAt);
@@ -109,12 +66,9 @@ export function matchesOnThisDay(events, today = new Date()) {
         ...entry,
         dateLabel: formatDateLabel(entry.playedAt),
         yearsAgo: current.year - parsed.year,
-        score: entry.match.score || null,
-        winner: entry.match.winner || null,
-        status: entry.match.status || '',
       };
     })
-    .sort((a, b) => b.playedAt.localeCompare(a.playedAt)
+    .sort((a, b) => (b.playedAt || '').localeCompare(a.playedAt || '')
       || (a.eventName || '').localeCompare(b.eventName || '', 'zh-Hans-CN'));
 }
 
@@ -131,33 +85,28 @@ function hashSeed(text) {
  * 精彩比赛回顾：深轮次或打满决胜局的比赛，每天抽取若干场。
  *
  * 候选池由「深轮次 / 决胜局」筛选；展示时按比赛 id 做稳定散列排序，
- * 再按“当天序号 × 数量”取一个滑动窗口：
+ * 再按「当天序号 × 数量」取一个滑动窗口：
  * - 同一天内固定，刷新不变
  * - 相邻两天一定不同，且会把候选池轮一遍后重新开始
  */
-export function highlightMatches(events, today = new Date(), limit = 2) {
+export function highlightMatches(entries, today = new Date(), limit = 2) {
   const size = Math.max(0, limit);
-  const candidates = collectMatchEntries(events)
+  const candidates = (entries || [])
     .filter((entry) => {
-      const status = String(entry.match.status || '').toLowerCase();
+      const status = String(entry.status || '').toLowerCase();
       if (status !== 'completed' && status !== 'draw') return false;
-      const deciding = isDecidingGame(entry.match, entry.format);
-      return entry.roundWeight > 0 || deciding;
+      return (Number(entry.roundWeight) || 0) > 0 || isDecidingGame(entry);
     })
     .map((entry) => ({
       ...entry,
-      order: hashSeed(entry.match?.id || entry.route || ''),
+      order: hashSeed(entry.id || entry.route || ''),
       dateLabel: formatDateLabel(entry.playedAt),
-      score: entry.match.score || null,
-      winner: entry.match.winner || null,
-      status: entry.match.status || '',
     }))
     .sort((a, b) => a.order - b.order);
 
   if (!size || candidates.length === 0) return [];
   if (candidates.length <= size) return candidates;
 
-  // 以 1970-01-01 为基点算天数，作为轮转步数。
   const dayIndex = Math.floor(
     Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000,
   );

@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "vite",
     "dev:site": "vite",
-    "build": "vite build",
+    "highlights": "node scripts/build-highlights.mjs",
+    "build": "node scripts/build-highlights.mjs && vite build",
     "preview": "vite preview",
-    "validate": "node scripts/validate-data.mjs",
+    "validate": "node scripts/build-highlights.mjs && node scripts/validate-data.mjs",
     "check": "node scripts/validate-data.mjs && vite build"
   },
   "engines": {

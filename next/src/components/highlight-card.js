@@ -9,7 +9,7 @@ function playerRow(name, games, highlight) {
 }
 
 function buildTile(entry, variant) {
-  const players = entry.match?.players || [];
+  const players = entry.players || [];
   const score = entry.score || {};
   const wonFirst = Number(score.gamesWon);
   const lostFirst = Number(score.gamesLost);
@@ -28,8 +28,8 @@ function buildTile(entry, variant) {
 
   // 直接落到该场详情：赛事页读取 #match=<id> 后自动打开弹窗。
   // 这里内联拼 hash，避免把详情弹窗的代码拉进首页包。
-  const href = entry.match?.id
-    ? `${sitePath(entry.route)}#match=${encodeURIComponent(entry.match.id)}`
+  const href = entry.id
+    ? `${sitePath(entry.route)}#match=${encodeURIComponent(entry.id)}`
     : sitePath(entry.route);
 
   return el('a', {

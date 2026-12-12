@@ -2,6 +2,8 @@ import { mountShell, setPageTitle } from '../components/layout.js';
 import { createGuTrophy } from '../components/gu-trophy.js';
 import { createHighlightSection } from '../components/highlight-card.js';
 import { highlightMatches, matchesOnThisDay } from '../lib/history-highlights.js';
+// 构建期生成的比赛摘要索引（轻量，仅首页使用）
+import highlightIndex from '../data/events/highlights.json';
 import { createTabs } from '../components/tabs.js';
 import { createVisitCounter } from '../components/visit-counter.js';
 import { loadingState, setError } from '../components/status.js';
@@ -434,7 +436,7 @@ function renderHome(data, container) {
   container.replaceChildren(
     el('h1', { class: 'visually-hidden', text: `${site.site.name} · ${site.site.fullName}` }),
     carousel,
-    ...highlightSections(events),
+    ...highlightSections(highlightIndex),
     features,
     toolsSection(homeTools()),
     intro,
@@ -445,8 +447,11 @@ function renderHome(data, container) {
  * 首页两张滚动大卡片：
  * - 历史上的今天：往年同月同日的比赛，没有则整块不渲染
  * - 精彩比赛回顾：深轮次或打满决胜局的比赛，按当天日期固定一批
+ *
+ * 数据来自构建期生成的 highlights.json 摘要索引，
+ * 比赛详情（含逐球日志）只在打开详情页时才加载。
  */
-function highlightSections(events) {
+function highlightSections(entries) {
   const today = new Date();
   const dayLabel = `${today.getMonth() + 1} 月 ${today.getDate()} 日`;
 
@@ -457,7 +462,7 @@ function highlightSections(events) {
       eyebrow: 'On This Day',
       title: '历史上的今天',
       hint: `${dayLabel} · 往年的同一天`,
-      items: matchesOnThisDay(events, today),
+      items: matchesOnThisDay(entries, today),
     });
 
     const review = createHighlightSection({
@@ -465,7 +470,7 @@ function highlightSections(events) {
       eyebrow: 'Best Matches',
       title: '精彩比赛回顾',
       hint: '每日随机 2 场',
-      items: highlightMatches(events, today, 2),
+      items: highlightMatches(entries, today, 2),
     });
 
     return [history, review].filter(Boolean);
