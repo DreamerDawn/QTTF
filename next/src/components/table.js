@@ -11,6 +11,8 @@ import { zoneBannerClass } from '../lib/zones.js';
  * @param {{key:string|null,dir:number}} [options.sort]
  * @param {(key:string)=>void} [options.onSort]
  * @param {(row:any, tr:HTMLTableRowElement)=>void} [options.onRowClick]
+ * @param {(row:any)=>Record<string, string|boolean>} [options.rowAttributes]
+ *        给每个数据行追加属性（如 aria-expanded / aria-controls）。
  */
 export function createTable({
   columns,
@@ -20,6 +22,7 @@ export function createTable({
   sort = { key: null, dir: 1 },
   onSort,
   onRowClick,
+  rowAttributes,
 }) {
   const wrap = el('div', { class: 'table-wrap' });
   const table = el('table', { class: className });
@@ -66,9 +69,11 @@ export function createTable({
     }
 
     const row = entry.row ?? entry;
+    const extraAttrs = typeof rowAttributes === 'function' ? (rowAttributes(row) || {}) : {};
     const tr = el('tr', {
       class: entry.rowClass || '',
       dataset: entry.dataset || {},
+      ...extraAttrs,
     });
     if (onRowClick) {
       tr.tabIndex = 0;

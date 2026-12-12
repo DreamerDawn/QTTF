@@ -78,6 +78,104 @@ function renderLeague(league, container) {
   const extraZoneBadges = (row) => zoneResolver.extraZones(row).map((zone) =>
     el('span', { class: `league-zone-badge league-zone-badge--${zone.tone}`, text: zone.name }));
 
+  // ---- 点击选手展开其全部赛程（单排横向滚动） ----
+  const roundOrder = new Map((league.rounds || []).map((round, index) => [round.id, index]));
+  const matchesByPlayer = new Map();
+  (league.rounds || []).forEach((round) => {
+    (round.matches || []).forEach((match) => {
+      if (!match || typeof match !== 'object' || !Array.isArray(match.players)) return;
+      match.players.forEach((name) => {
+        if (!matchesByPlayer.has(name)) matchesByPlayer.set(name, []);
+        matchesByPlayer.get(name).push({ match, round });
+      });
+    });
+  });
+  matchesByPlayer.forEach((list) => {
+    list.sort((a, b) => (roundOrder.get(a.round.id) ?? 0) - (roundOrder.get(b.round.id) ?? 0)
+      || String(a.match.detail?.playedAt || '').localeCompare(String(b.match.detail?.playedAt || '')));
+  });
+
+  let expandedTeam = null;
+  let expandedRow = null;
+
+  const panelTitle = el('h3', { class: 'player-schedule__title', id: 'player-schedule-title' });
+  const panelMeta = el('p', { class: 'player-schedule__meta' });
+  const panelRail = el('div', { class: 'player-schedule__rail', tabindex: '0' });
+  const panelClose = el('button', {
+    class: 'btn btn--ghost btn--small',
+    type: 'button',
+    text: '收起',
+  });
+  const playerPanel = el('div', {
+    class: 'player-schedule',
+    id: 'player-schedule',
+    hidden: '',
+    'aria-labelledby': 'player-schedule-title',
+  }, [
+    el('div', { class: 'player-schedule__head' }, [
+      el('div', {}, [panelMeta, panelTitle]),
+      panelClose,
+    ]),
+    panelRail,
+  ]);
+
+  const markRow = (tr, on) => {
+    if (!tr) return;
+    tr.classList.toggle('is-expanded', on);
+    tr.setAttribute('aria-expanded', on ? 'true' : 'false');
+  };
+
+  const closePlayer = () => {
+    markRow(expandedRow, false);
+    expandedTeam = null;
+    expandedRow = null;
+    playerPanel.hidden = true;
+  };
+
+  const openPlayer = (team, tr) => {
+    if (expandedTeam === team) {
+      closePlayer();
+      return;
+    }
+    markRow(expandedRow, false);
+    expandedTeam = team;
+    expandedRow = tr;
+    markRow(tr, true);
+
+    const list = matchesByPlayer.get(team) || [];
+    const finished = list.filter(({ match }) =>
+      ['completed', 'draw'].includes(String(match.status || '').toLowerCase())).length;
+
+    panelTitle.textContent = team;
+    panelMeta.textContent = list.length
+      ? `赛程 ${list.length} 场 · 已完成 ${finished} 场`
+      : '暂无逐场数据';
+
+    if (list.length) {
+      panelRail.replaceChildren(...list.map(({ match, round }) => createMatchCard(
+        match,
+        { stageName: league.shortName, roundName: round.label, date: round.date },
+        (item, context) => openMatchWithHash(item, context),
+      )));
+    } else {
+      panelRail.replaceChildren(
+        el('p', {
+          class: 'player-schedule__empty',
+          text: '该选手暂无逐场数据（赛程尚未录入）。',
+        }),
+      );
+    }
+
+    playerPanel.hidden = false;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    playerPanel.scrollIntoView({
+      block: 'nearest',
+      behavior: reduceMotion?.matches ? 'auto' : 'smooth',
+    });
+  };
+
+  panelClose.addEventListener('click', closePlayer);
+
   const state = {
     data: originalOrder.slice(),
     sort: { key: null, dir: 1 },
@@ -228,6 +326,11 @@ function renderLeague(league, container) {
   ];
 
   function draw() {
+    // 表格重建后旧行节点失效，展开状态一并重置
+    expandedTeam = null;
+    expandedRow = null;
+    playerPanel.hidden = true;
+
     const query = state.query.trim().toLowerCase();
     const filtered = query
       ? state.data.filter((row) => String(row.team || '').toLowerCase().includes(query))
@@ -262,6 +365,12 @@ function renderLeague(league, container) {
       className: 'data-table league-table',
       label: `${league.name} 积分榜`,
       sort: state.sort,
+      // 点击（或键盘回车）选手行 → 展开其全部赛程
+      onRowClick: (row, tr) => openPlayer(row.team, tr),
+      rowAttributes: (row) => ({
+        'aria-controls': 'player-schedule',
+        'aria-expanded': expandedTeam === row.team ? 'true' : 'false',
+      }),
       onSort: (key) => {
         if (!SORTABLE.has(key)) return;
         if (key === 'rank') {
@@ -302,6 +411,7 @@ function renderLeague(league, container) {
     ]),
     toolbar,
     tableMount,
+    playerPanel,
   ]);
 
   // ---- 逐周赛程与赛况 ----

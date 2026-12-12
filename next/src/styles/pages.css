@@ -1750,6 +1750,87 @@
   color: var(--accent-strong);
 }
 
+/* =========================================================
+   积分榜：点击选手展开其全部赛程（单排横向滚动）
+   ========================================================= */
+.league-table tbody tr[aria-expanded="true"] td {
+  background: var(--accent-soft);
+}
+
+.player-schedule {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-3));
+}
+
+.player-schedule__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.player-schedule__title {
+  font-size: var(--text-base);
+  font-weight: 750;
+}
+
+.player-schedule__meta {
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+}
+
+.player-schedule__rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px;
+  /* 与首页精选卡片一致：proximity 吸附，触屏交给原生滚动 */
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.player-schedule__rail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.player-schedule__rail .match-card {
+  flex: 0 0 clamp(15rem, 26vw, 18rem);
+  scroll-snap-align: start;
+}
+
+.player-schedule__empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .player-schedule__rail {
+    scroll-snap-type: none;
+  }
+}
+
+/* 竖屏：卡片略窄以露出下一张，提示可横向滑动 */
+@media (width <= 560px) {
+  .player-schedule__rail .match-card {
+    flex: 0 0 min(84vw, 17rem);
+    scroll-snap-align: none;
+  }
+}
+
 /* 积分列与净胜列对齐更紧凑 */
 .league-table .is-points {
   color: var(--accent);
