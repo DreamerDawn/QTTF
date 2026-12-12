@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-  <iframe id="frame" src="./events/league/qsl/"></iframe>
+  <iframe id="frame" src="./events/league/qsl/?v=expand5"></iframe>
   <div id="out"><div>测量中…</div></div>
 <script>
   const frame = document.getElementById('frame');
@@ -80,7 +80,8 @@
 
       // 容器查询容器的实际宽度
       const card = doc.querySelector('.table-card');
-      line('CARD', `宽=${Math.round(card.getBoundingClientRect().width)} | 容器名=${getComputedStyle(card).containerName} / ${getComputedStyle(card).containerType}`);
+      const css = doc.querySelector('link[rel="stylesheet"]');
+      line('CARD', `宽=${Math.round(card.getBoundingClientRect().width)} | 容器名=${getComputedStyle(card).containerName} / ${getComputedStyle(card).containerType} | css=${css ? css.href.split('/').pop() : '-'}`);
     } catch (error) {
       line('ERROR', error.message);
     }
