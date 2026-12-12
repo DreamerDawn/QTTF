@@ -69,7 +69,9 @@ export function buildZoneAwareRows(rows, zones, options = {}) {
       statusLabel: statusLabel(row.status),
       statusVariant: statusVariant(row.status),
     });
-    previousZoneId = zoneId;
+    // 只有出现区域时才更新"上一区域"：友班选手夹在同一区域的多人之间时，
+    // 不会把区域标题重复插入两次。
+    if (zone) previousZoneId = zoneId;
   }
   return output;
 }
