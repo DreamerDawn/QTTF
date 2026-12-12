@@ -638,6 +638,8 @@ function validateLeagueSplitFiles(leagues) {
       assert(used.has(id), `${mLabel}: 未被任何轮次引用`);
       assert(Array.isArray(match.players) && match.players.length === 2, `${mLabel}: players 必须为 2 人`);
       for (const player of match.players || []) {
+        // 轮空场次沿用赛事惯例：players = [选手, '轮空']
+        if (player === '轮空') continue;
         assert(roster.has(player), `${mLabel}: 选手 ${player} 不在积分榜名单内`);
       }
       assert(

@@ -1,0 +1,16 @@
+{
+  "id": "qcl-2627-w2-5",
+  "number": 10,
+  "order": 5,
+  "players": [
+    "唐近尧",
+    "王续成"
+  ],
+  "winner": null,
+  "status": "scheduled",
+  "flags": [],
+  "detail": {
+    "sets": [],
+    "note": null
+  }
+}

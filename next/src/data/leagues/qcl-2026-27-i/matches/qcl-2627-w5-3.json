@@ -1,0 +1,16 @@
+{
+  "id": "qcl-2627-w5-3",
+  "number": 23,
+  "order": 3,
+  "players": [
+    "胡雅文",
+    "唐近尧"
+  ],
+  "winner": null,
+  "status": "scheduled",
+  "flags": [],
+  "detail": {
+    "sets": [],
+    "note": null
+  }
+}

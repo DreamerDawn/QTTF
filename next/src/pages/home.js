@@ -183,6 +183,9 @@ function renderHome(data, container) {
   const qsl = leagues.leagues.find(
     (league) => league.shortName === 'QSL' && league.status !== 'archived',
   );
+  const qcl = leagues.leagues.find(
+    (league) => league.shortName === 'QCL' && league.status !== 'archived',
+  );
 
   const carousel = el('section', {
     class: 'hero-carousel',
@@ -434,10 +437,10 @@ function renderHome(data, container) {
         el('h3', { class: 'card__title mt-2', text: '丘超联赛积分榜' }),
         el('p', { class: 'card__body mt-2', text: qslSummary(qsl) }),
       ]),
-      el('a', { class: 'card card--interactive', href: sitePath('events/league/history/') }, [
-        el('p', { class: 'eyebrow', text: 'ARCHIVE · 历史联赛' }),
-        el('h3', { class: 'card__title mt-2', text: '联赛历史存档' }),
-        el('p', { class: 'card__body mt-2', text: '2025–26 赛季的丘超与丘冠联赛已整体归档，仍可逐场查阅。' }),
+      el('a', { class: 'card card--interactive', href: sitePath('events/league/qcl/') }, [
+        el('p', { class: 'eyebrow', text: 'QCL · 次级联赛' }),
+        el('h3', { class: 'card__title mt-2', text: '丘冠联赛积分榜' }),
+        el('p', { class: 'card__body mt-2', text: qslSummary(qcl) }),
       ]),
     ]),
   ]);

@@ -641,6 +641,159 @@
       ],
       "notes": "丘班乒乓球冠军联赛(Qiuban CHAMPIONSHIP League)是QTTF联赛系列中的次级赛事，试行赛季共由11名选手组成，单循环制比赛。\n 每场赛事胜者得3分，平局两队各得1分，负者不得分。 \n 11轮过后以积分多少决定最终排名，若同分则依次以下列方式决定排名：\n a）净胜局多者，名次列前；\n b）净胜分多者，名次列前；\n 若涉及到冠军、校运、升级名额的争夺，且以上选项都决定不出名次，则继续比较： \n c）相互对阵获胜者，名次列前；\n d）相互对阵净胜分多者，名次列前；\n e）五局三胜附加赛。\n \n 校运及升级名额：\n（一）联赛冠军直接获得下场“全球”运动会附加赛参赛资格，并升入丘超联赛；\n（二）联赛第2、3名单独进行五局三胜的升级附加赛，胜者升入丘超联赛并获得“全球”运动会附加赛参赛资格。 \n（三）若本赛季有“觚棻”杯，则“觚棻”杯冠军直接获得下场“全球”运动会团体赛参赛资格；若其已获得校运资格赛资格，则名额顺延给联赛中未获校运资格赛资格中排名靠前的选手。",
       "archivedAt": "2026-11-29"
+    },
+    {
+      "id": "qcl-2026-27-i",
+      "route": "events/league/qcl/",
+      "group": "classleague",
+      "status": "published",
+      "name": "2026-2027(I)赛季 丘冠联赛",
+      "shortName": "QCL",
+      "tier": "次级联赛",
+      "season": "2026-27-I",
+      "round": "第1轮",
+      "lastUpdated": "2026-12-12",
+      "format": "单循环",
+      "formLength": 3,
+      "standings": [
+        {
+          "rank": 1,
+          "team": "殳晟欢",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 2,
+          "team": "刘函宇",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 3,
+          "team": "周乾渊",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 4,
+          "team": "唐近尧",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 5,
+          "team": "王续成",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 6,
+          "team": "杨梓隽",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 7,
+          "team": "郭慕晗",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 8,
+          "team": "胡雅文",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        },
+        {
+          "rank": 9,
+          "team": "甘梓辰",
+          "matches": 0,
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "gamesWon": 0,
+          "gamesLost": 0,
+          "gameDifference": 0,
+          "points": 0,
+          "lastN": ["", "", ""]
+        }
+      ],
+      "matchweeks": [],
+      "zones": [
+        {
+          "id": "promotion",
+          "name": "升级区",
+          "from": 1,
+          "to": 1,
+          "tone": "qualify",
+          "order": 1
+        },
+        {
+          "id": "promotionPlayoff",
+          "name": "升级附加赛区",
+          "from": 2,
+          "to": 3,
+          "tone": "playoff",
+          "order": 2
+        }
+      ],
+      "notes": "丘班乒乓球冠军联赛(Qiuban CHAMPIONSHIP League)是QTTF联赛系列中的次级赛事，本赛季共由9名选手组成，单循环制比赛（每轮1人轮空，共9轮36场）。\n 每场赛事打满4局，胜者得3分，平局两队各得1分，负者不得分。 \n 9轮过后以积分多少决定最终排名，若同分则依次以下列方式决定排名：\n a）净胜局多者，名次列前；\n b）净胜分多者，名次列前；\n 若涉及到升级名额的争夺，且以上选项都决定不出名次，则继续比较： \n c）相互对阵获胜者，名次列前；\n d）相互对阵净胜分多者，名次列前；\n e）五局三胜附加赛。\n \n 升级名额：\n（一）联赛冠军直接获得下赛季丘超联赛参赛资格，并获得下场“全球”运动会附加赛参赛资格；\n（二）联赛第2、3名单独进行五局三胜的升级附加赛，胜者升入丘超联赛并获得“全球”运动会附加赛参赛资格。 \n（三）若本赛季有“觚棻”杯，则“觚棻”杯冠军直接获得下场“全球”运动会团体赛参赛资格；若其已获得校运资格赛资格，则名额顺延给联赛中未获校运资格赛资格中排名靠前的选手。"
     }
   ]
 }
