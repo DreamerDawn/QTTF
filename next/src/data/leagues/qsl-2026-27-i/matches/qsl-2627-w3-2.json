@@ -6,11 +6,33 @@
     "吴卓宸",
     "陈加涵"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "陈加涵",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      }
+    ],
+    "playedAt": "2026-09-27",
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }

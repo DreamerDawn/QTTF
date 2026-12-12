@@ -6,11 +6,33 @@
     "陈金森",
     "赵久龄"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "陈金森",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 8
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 6
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-10-14",
     "note": null
+  },
+  "score": {
+    "gamesWon": 3,
+    "gamesLost": 1
   }
 }

@@ -6,11 +6,33 @@
     "陈子扬",
     "肖逸轩"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "肖逸轩",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 2,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-10-10",
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }

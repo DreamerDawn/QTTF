@@ -6,11 +6,33 @@
     "谢承宇",
     "肖逸轩"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "肖逸轩",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 1,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 5,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 10,
+        "pointsLost": 12
+      },
+      {
+        "pointsWon": 5,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-09-21",
     "note": null
+  },
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
   }
 }

@@ -6,11 +6,15 @@
     "杨蕊宁",
     "朱恩骏"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "朱恩骏",
+  "status": "completed",
   "flags": [],
   "detail": {
     "sets": [],
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }

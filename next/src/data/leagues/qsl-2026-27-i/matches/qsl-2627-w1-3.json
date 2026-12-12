@@ -6,11 +6,33 @@
     "吴卓宸",
     "杨蕊宁"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "吴卓宸",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 5
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 6
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 9
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      }
+    ],
+    "playedAt": "2026-09-22",
     "note": null
+  },
+  "score": {
+    "gamesWon": 4,
+    "gamesLost": 0
   }
 }

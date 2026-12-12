@@ -6,11 +6,33 @@
     "陈加涵",
     "邹雨岑"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "陈加涵",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 5
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 3
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 4
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 1
+      }
+    ],
+    "playedAt": "2026-09-14",
     "note": null
+  },
+  "score": {
+    "gamesWon": 4,
+    "gamesLost": 0
   }
 }

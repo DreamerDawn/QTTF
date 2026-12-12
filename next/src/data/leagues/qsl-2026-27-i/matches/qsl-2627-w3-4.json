@@ -6,11 +6,33 @@
     "谢承宇",
     "杨蕊宁"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "谢承宇",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 6
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 9
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 6
+      },
+      {
+        "pointsWon": 7,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-10-14",
     "note": null
+  },
+  "score": {
+    "gamesWon": 3,
+    "gamesLost": 1
   }
 }

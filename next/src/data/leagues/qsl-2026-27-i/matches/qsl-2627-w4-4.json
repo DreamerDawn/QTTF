@@ -6,11 +6,33 @@
     "赵久龄",
     "谢承宇"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "谢承宇",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      },
+      {
+        "pointsWon": 14,
+        "pointsLost": 16
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 8,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-10-20",
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }
