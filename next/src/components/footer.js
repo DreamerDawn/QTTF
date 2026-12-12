@@ -1,5 +1,6 @@
 import { sitePath } from '../lib/router.js';
 import { el } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
 
 export function createFooter(site) {
   const footer = el('footer', { class: 'site-footer' });
@@ -16,12 +17,14 @@ export function createFooter(site) {
   ]);
 
   const socials = el('div', { class: 'site-footer__socials', 'aria-label': '联系方式' });
+  const mailLink = el('a', {
+    class: 'site-footer__social',
+    href: `mailto:${site.contact.email}`,
+  });
+  mailLink.append(icon('mail'), el('span', { text: site.contact.email }));
+
   socials.append(
-    el('a', {
-      class: 'site-footer__social',
-      href: `mailto:${site.contact.email}`,
-      text: `✉ ${site.contact.email}`,
-    }),
+    mailLink,
     el('a', {
       class: 'site-footer__social',
       href: site.contact.bilibili,

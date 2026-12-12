@@ -64,7 +64,13 @@ function buildTile(entry, variant) {
 export function createHighlightSection({ variant, eyebrow, title, hint, items }) {
   if (!Array.isArray(items) || items.length === 0) return null;
 
-  const rail = el('div', { class: 'highlight-rail', tabindex: '0' });
+  const railLabel = `${title}：可左右滚动浏览`;
+  const rail = el('div', {
+    class: 'highlight-rail',
+    tabindex: '0',
+    role: 'group',
+    'aria-label': railLabel,
+  });
   items.forEach((entry) => rail.append(buildTile(entry, variant)));
 
   const prev = el('button', {
@@ -82,9 +88,13 @@ export function createHighlightSection({ variant, eyebrow, title, hint, items })
     hidden: '',
   });
 
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scrollByPage = (direction) => {
     const amount = Math.max(240, rail.clientWidth * 0.85) * direction;
-    rail.scrollBy({ left: amount, behavior: 'smooth' });
+    rail.scrollBy({
+      left: amount,
+      behavior: reduceMotion?.matches ? 'auto' : 'smooth',
+    });
   };
   prev.addEventListener('click', () => scrollByPage(-1));
   next.addEventListener('click', () => scrollByPage(1));

@@ -93,8 +93,13 @@ table {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: var(--radius-xs);
   box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+/* 固定顶栏会遮住锚点目标，给所有可跳转目标预留顶部间距 */
+:target,
+[id] {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-4));
 }
 
 ::selection {
@@ -284,4 +289,45 @@ hr {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* =========================================================
+   Icons — 统一内联 SVG，尺寸随所在容器
+   ========================================================= */
+.icon,
+.state__icon,
+.contact-method__icon,
+.search-field__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon svg,
+.state__icon svg,
+.contact-method__icon svg,
+.search-field__icon svg {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+}
+
+.state__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.contact-method__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.search-field__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.site-footer__social .icon svg {
+  width: 14px;
+  height: 14px;
 }

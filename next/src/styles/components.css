@@ -82,8 +82,8 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -858,8 +858,7 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-pill);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--accent);  background: var(--accent-soft);
   font-size: 1.4rem;
 }
 

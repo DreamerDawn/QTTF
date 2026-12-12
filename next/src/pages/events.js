@@ -2,6 +2,7 @@ import { mountShell, setPageTitle } from '../components/layout.js';
 import { createBadge } from '../components/badge.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
 import { el } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
 import { formatDateRange } from '../lib/format.js';
 import { groupSummaries, loadEvents, loadLeagues } from '../lib/data.js';
 
@@ -40,7 +41,7 @@ function renderEvents(data, container) {
   });
   const toolbar = el('div', { class: 'events-toolbar' }, [
     el('div', { class: 'search-field' }, [
-      el('span', { class: 'search-field__icon', 'aria-hidden': 'true', text: '⌕' }),
+      icon('search', 'search-field__icon'),
       search,
     ]),
     el('p', { class: 'section__hint', id: 'event-count', text: '' }),

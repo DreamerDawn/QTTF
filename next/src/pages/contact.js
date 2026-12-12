@@ -2,8 +2,9 @@ import { mountShell, setPageTitle } from '../components/layout.js';
 import { el } from '../lib/dom.js';
 import { sitePath } from '../lib/router.js';
 import { site } from '../lib/data.js';
+import { icon } from '../lib/icons.js';
 
-function contactMethod(icon, label, value, href, external = false) {
+function contactMethod(iconName, label, value, href, external = false) {
   const content = el('div', {}, [
     el('div', { class: 'contact-method__label', text: label }),
     href
@@ -17,7 +18,7 @@ function contactMethod(icon, label, value, href, external = false) {
       : el('div', { class: 'contact-method__value', text: value }),
   ]);
   return el('div', { class: 'contact-method' }, [
-    el('span', { class: 'contact-method__icon', 'aria-hidden': 'true', text: icon }),
+    icon(iconName, 'contact-method__icon'),
     content,
   ]);
 }
@@ -32,8 +33,8 @@ function renderContact(container) {
 
   const methods = el('section', { class: 'card contact-card' }, [
     el('h2', { class: 'card__title', text: '联系方式' }),
-    contactMethod('✉', '邮箱', site.contact.email, `mailto:${site.contact.email}`),
-    contactMethod('▶', 'B 站', site.contact.bilibiliLabel, site.contact.bilibili, true),
+    contactMethod('mail', '邮箱', site.contact.email, `mailto:${site.contact.email}`),
+    contactMethod('play', 'B 站', site.contact.bilibiliLabel, site.contact.bilibili, true),
     el('p', { class: 'section__hint', text: '赞助、加入、合作或内容纠错，都欢迎通过以上方式联系。' }),
   ]);
 

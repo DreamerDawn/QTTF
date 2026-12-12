@@ -1,9 +1,10 @@
 import { el } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
 
 export function loadingState(label = '正在加载数据…') {
   const state = el('div', { class: 'state', role: 'status', 'aria-live': 'polite' });
   state.append(
-    el('span', { class: 'state__icon', 'aria-hidden': 'true', text: '🏓' }),
+    icon('ball', 'state__icon'),
     el('p', { class: 'state__title', text: label }),
     el('div', { class: 'skeleton-stack full-width' }, [
       el('div', { class: 'skeleton skeleton--line' }),
@@ -24,7 +25,7 @@ export function skeletonGrid(count = 4) {
 export function emptyState({ title = '暂无数据', text = '该部分内容尚未录入。', action } = {}) {
   const state = el('div', { class: 'state', role: 'status' });
   state.append(
-    el('span', { class: 'state__icon', 'aria-hidden': 'true', text: '📄' }),
+    icon('document', 'state__icon'),
     el('p', { class: 'state__title', text: title }),
     el('p', { class: 'state__text', text }),
   );

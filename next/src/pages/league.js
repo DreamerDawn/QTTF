@@ -6,6 +6,7 @@ import { createTable } from '../components/table.js';
 import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
 import { el } from '../lib/dom.js';
+import { icon } from '../lib/icons.js';
 import { englishSeason } from '../lib/format.js';
 import { currentPath, sitePath } from '../lib/router.js';
 import { findLeagueByRoute, loadLeagues } from '../lib/data.js';
@@ -116,7 +117,7 @@ function renderLeague(league, container) {
   const count = el('p', { class: 'section__hint', id: 'league-count' });
   const toolbar = el('div', { class: 'league-toolbar' }, [
     el('div', { class: 'search-field' }, [
-      el('span', { class: 'search-field__icon', 'aria-hidden': 'true', text: '⌕' }),
+      icon('search', 'search-field__icon'),
       search,
     ]),
     count,

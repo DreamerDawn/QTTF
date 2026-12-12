@@ -46,7 +46,8 @@
   --text: #171717;
   --text-strong: #0d0d0d;
   --text-muted: #5f5f5f;
-  --text-subtle: #737373;
+  /* 弱化文字：在 --bg 与 --surface-muted 上都需要 ≥4.5:1（原 #737373 只有 4.24） */
+  --text-subtle: #6b6b6b;
   --border: rgba(23, 23, 23, 0.08);
   --border-strong: rgba(23, 23, 23, 0.14);
   --row-stripe: rgba(23, 23, 23, 0.022);
@@ -279,7 +280,7 @@
     --text: #ededed;
     --text-strong: #f7f7f7;
     --text-muted: #a9a9a9;
-    --text-subtle: #7d7d7d;
+    --text-subtle: #8a8a8a;
     --border: rgba(255, 255, 255, 0.1);
     --border-strong: rgba(255, 255, 255, 0.16);
     --row-stripe: rgba(255, 255, 255, 0.025);

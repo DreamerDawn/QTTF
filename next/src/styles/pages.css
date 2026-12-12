@@ -235,7 +235,7 @@
   background: #ffffff;
 }
 
-.hero-carousel:has(.carousel__slide--qttc.is-active) .carousel__dot[aria-current="true"] {
+.hero-carousel:has(.carousel__slide--qttc.is-active) .carousel__dot[aria-current="true"]::before {
   background: var(--qttc26-teal);
 }
 
@@ -376,23 +376,39 @@
 .carousel__dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-left: var(--space-2);
+  align-items: center;
+  /* 命中区变 24px 后视觉间距靠负外边距收紧，避免圆点看起来散开 */
+  gap: 0;
+  margin-left: var(--space-1);
 }
 
+.carousel__dot + .carousel__dot {
+  margin-left: -6px;
+}
+
+/* 视觉上是 8px 圆点，但命中区域扩到 24×24（WCAG 2.2 Target Size Minimum） */
 .carousel__dot {
-  width: 8px;
-  height: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 50%;
+  background: transparent;
+}
+
+.carousel__dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
   background: var(--border-strong);
+  content: '';
   transition: width var(--transition-fast), background var(--transition-fast);
 }
 
-.carousel__dot[aria-current="true"] {
+.carousel__dot[aria-current="true"]::before {
   width: 22px;
-  border-radius: var(--radius-pill);
   background: var(--accent);
 }
 
@@ -542,8 +558,8 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
@@ -577,6 +593,12 @@
 @media (--bp-nav) {
   .highlight-tile {
     flex-basis: min(78vw, 17rem);
+  }
+
+  /* 触屏上把左右箭头放大到 44px */
+  .highlight-nav {
+    width: 44px;
+    height: 44px;
   }
 
   .highlight-nav:first-child {
