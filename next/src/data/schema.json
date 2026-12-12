@@ -401,6 +401,11 @@
         "standings": { "type": "array", "items": { "$ref": "#/definitions/standingRow" } },
         "matchweeks": { "type": "array", "items": { "$ref": "#/definitions/leagueMatchweek" } },
         "zones": { "type": "array", "items": { "$ref": "#/definitions/zone" } },
+        "friendClass": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "友班选手：不参与校运（附加赛）资格争夺，校运类区域按本班内部名次顺延"
+        },
         "notes": { "type": "string" }
       }
     },

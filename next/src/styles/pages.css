@@ -1709,6 +1709,20 @@
   white-space: nowrap;
 }
 
+/* 友班选手：不参与校运资格 */
+.league-friend {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  color: var(--text-subtle);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 /* 积分列与净胜列对齐更紧凑 */
 .league-table .is-points {
   color: var(--accent);

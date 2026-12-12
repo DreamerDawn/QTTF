@@ -483,6 +483,16 @@ if (leaguesData) {
     }
     if (maxForm) assert(league.formLength >= maxForm, `${label}: formLength 小于 lastN 数组长度`);
 
+    // 友班选手必须在名单内，否则区域特判会静默失效
+    if (league.friendClass !== undefined) {
+      assert(Array.isArray(league.friendClass), `${label}.friendClass: 必须为字符串数组`);
+      const roster = new Set((league.standings || []).map((row) => row.team));
+      for (const name of league.friendClass || []) {
+        assert(typeof name === 'string' && name, `${label}.friendClass: 存在空值`);
+        assert(roster.has(name), `${label}.friendClass: ${name} 不在 standings 名单内`);
+      }
+    }
+
     const zones = league.zones || [];
     uniqueBy(zones, 'id', `${label}.zones`);
     const sorted = [...zones].sort((a, b) => a.from - b.from);

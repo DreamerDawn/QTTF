@@ -10,7 +10,7 @@ import { icon } from '../lib/icons.js';
 import { englishSeason } from '../lib/format.js';
 import { currentPath, sitePath } from '../lib/router.js';
 import { loadLeagueByRoute } from '../lib/data.js';
-import { buildZoneAwareRows, zoneLegend } from '../lib/zones.js';
+import { buildZoneAwareRows, createLeagueZoneResolver, zoneLegend } from '../lib/zones.js';
 import {
   LEAGUE_GAMES,
   LEAGUE_POINTS,
@@ -130,6 +130,9 @@ function renderLeague(league, container) {
   // 手填快照没有逐局小分，净胜分整列未知时直接不显示，避免满屏「—」。
   const hasPointDiff = rows.some((row) => Number.isFinite(row.pointDifference));
 
+  // 友班选手：不参与校运（附加赛）资格争夺
+  const friendSet = new Set(league.friendClass || []);
+
   const columns = [
     {
       key: 'rank',
@@ -149,6 +152,9 @@ function renderLeague(league, container) {
       render: (row) =>
         el('span', { class: 'league-team' }, [
           el('span', { class: 'league-team__name', text: row.team || '—' }),
+          friendSet.has(row.team)
+            ? el('span', { class: 'league-friend', text: '友班' })
+            : null,
           row.tied ? el('span', { class: 'league-tied', text: '需附加赛' }) : null,
         ]),
     },
@@ -216,7 +222,13 @@ function renderLeague(league, container) {
     }
     empty.hidden = true;
 
-    const entries = buildZoneAwareRows(filtered, league.zones).map((entry) => {
+    // 友班选手不参与校运（附加赛）资格争夺：校运类区域按「本班内部名次」顺延，
+    // 降级区仍按绝对名次。
+    const zoneResolver = createLeagueZoneResolver(filtered, league.zones, league.friendClass || []);
+
+    const entries = buildZoneAwareRows(filtered, league.zones, {
+      zoneForRow: (row) => zoneResolver.zoneForRow(row),
+    }).map((entry) => {
       if (entry.kind === 'zone') return entry;
       return {
         kind: 'row',

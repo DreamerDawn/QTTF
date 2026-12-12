@@ -3,6 +3,7 @@
   "leagues": [
     {
       "id": "qsl-2026-27-i",
+    "friendClass": ["陈加涵", "吴卓宸"],
       "route": "events/league/qsl/",
       "group": "classleague",
       "status": "published",
@@ -415,6 +416,7 @@
     },
     {
       "id": "qcl-2025-26-ii",
+    "friendClass": ["周乾渊"],
       "route": "events/league/history/qcl-2025-26-ii/",
       "group": "classleague-history",
       "status": "archived",
