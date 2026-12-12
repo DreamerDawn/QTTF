@@ -644,6 +644,29 @@
   }
 }
 
+/*
+ * 窄屏兜底：一行放不下一张卡、横向滑动又难以稳定触发时，
+ * 直接纵向排列，保证所有卡片都能看到，不依赖手势。
+ */
+@media (max-width: 430px) {
+  .highlight-rail {
+    flex-direction: column;
+    overflow: visible;
+    gap: var(--space-2);
+    padding: 0;
+  }
+
+  .highlight-tile {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .highlight-card {
+    padding: var(--space-2);
+  }
+}
+
 .feature-card {
   --feature-accent: var(--accent);
   position: relative;
