@@ -439,10 +439,15 @@
 
 .highlight-rail {
   display: flex;
+  flex-wrap: nowrap;
   gap: var(--space-3);
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 2px;
-  scroll-snap-type: x mandatory;
+  /* proximity 而非 mandatory：强制吸附会在末张卡片处回弹，触屏上表现为滚不到底 */
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   overscroll-behavior-inline: contain;
 }
@@ -607,6 +612,35 @@
 
   .highlight-nav:last-child {
     right: 0;
+  }
+}
+
+/*
+ * 触屏专项：
+ * 1) 关掉吸附，交给原生惯性滚动——强制吸附会在最后一屏回弹，导致滚不到底；
+ * 2) 去掉 backdrop-filter 与 transform，iOS Safari 上这两者会让内部的
+ *    横向滚动容器失效；
+ * 3) 隐藏左右箭头，避免遮挡卡片且与滑动操作重复。
+ */
+@media (hover: none), (pointer: coarse) {
+  .highlight-card {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+  }
+
+  .highlight-rail {
+    scroll-snap-type: none;
+  }
+
+  .highlight-tile {
+    flex-basis: min(86vw, 20rem);
+    scroll-snap-align: none;
+  }
+
+  .highlight-card__nav {
+    display: none;
   }
 }
 
