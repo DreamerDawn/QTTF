@@ -86,34 +86,85 @@ export function zoneLegend(zones) {
 /**
  * 联赛区域判定。
  *
- * 友班选手不参与校运（附加赛）资格争夺，因此：
- * - 校运类区域（qualify / playoff）按「本班内部名次」判定，名额顺延给后面的本班选手；
- * - 降级区仍按绝对名次，友班选手照常参与。
+ * 有两类选手不参与校运（附加赛）名额争夺，且各自表现不同：
+ * - `friendClass`（友班选手）：不占名额，也不标任何资格区域；
+ * - `specialQualification`（如女子选手已单独获得资格）：不占名额，
+ *   但保留一个专属区域标签，例如「女子校运区」。
+ *
+ * 两者都会让「本班内部名次」跳过自己，校运名额顺延给后面的本班选手；
+ * 降级区仍按绝对名次判定。
+ *
+ * 区域重叠时的处理（一个选手可能同时命中多个区域）：
+ * 每行只显示一个「主区域」色带，优先级为
+ *   专属资格 > 降级区 > 校运区 > 附加赛区，
+ * 其余命中的区域通过 `extraZones()` 返回，以行内小角标补充显示。
+ *
+ * @param {Array<object>} rows 已排好序的积分榜行（含 rank）
+ * @param {Array<object>} zones 联赛区域定义
+ * @param {{friendClass?: string[], specialQualification?: Array<{name:string, zone:string, tone?:string}>}} [options]
  */
-export function createLeagueZoneResolver(rows, zones, friendClass = []) {
+export function createLeagueZoneResolver(rows, zones, options = {}) {
+  const friendClass = options.friendClass || [];
+  const specials = options.specialQualification || [];
   const friends = new Set(friendClass);
-  const eligibleRank = new Map();
+  const specialByName = new Map(specials.map((item) => [item.name, item]));
+  const isExempt = (name) => friends.has(name) || specialByName.has(name);
 
+  // 本班内部名次：友班与已单独获得资格的选手都不占名额
+  const eligibleRank = new Map();
   [...rows]
     .sort((a, b) => (a.rank || 0) - (b.rank || 0))
     .forEach((row) => {
-      if (friends.has(row.team)) return;
+      if (isExempt(row.team)) return;
       eligibleRank.set(row.team, eligibleRank.size + 1);
     });
 
+  const specialZoneOf = (row) => {
+    const spec = specialByName.get(row.team);
+    if (!spec) return null;
+    const base = (zones || []).find((zone) => zone.tone === (spec.tone || 'qualify'));
+    return {
+      id: `special-${row.team}`,
+      name: spec.zone,
+      tone: spec.tone || base?.tone || 'qualify',
+      order: base?.order,
+      special: true,
+    };
+  };
+
+  const relegationZoneOf = (row) => (zones || []).find((zone) => zone.tone === 'relegation'
+    && Number(row.rank) >= Number(zone.from) && Number(row.rank) <= Number(zone.to)) || null;
+
+  const rankZoneOf = (row) => {
+    const rank = eligibleRank.get(row.team);
+    if (rank === undefined) return null;
+    return (zones || []).find((zone) => zone.tone !== 'relegation'
+      && rank >= Number(zone.from) && rank <= Number(zone.to)) || null;
+  };
+
+  const primaryZoneOf = (row) => {
+    const special = specialZoneOf(row);
+    if (special) return special;
+    const relegation = relegationZoneOf(row);
+    if (relegation) return relegation;
+    if (friends.has(row.team)) return null;
+    return rankZoneOf(row);
+  };
+
   return {
-    /** 本班选手的内部名次（1 起）；友班选手不在表内。 */
+    /** 本班选手的内部名次（1 起）；友班与专属资格选手不在表内。 */
     eligibleRank,
     isFriend: (name) => friends.has(name),
-    zoneForRow(row) {
-      return (zones || []).find((zone) => {
-        if (zone.tone === 'relegation') {
-          return Number(row.rank) >= Number(zone.from) && Number(row.rank) <= Number(zone.to);
-        }
-        if (friends.has(row.team)) return false;
-        const rank = eligibleRank.get(row.team);
-        return rank !== undefined && rank >= Number(zone.from) && rank <= Number(zone.to);
-      }) || null;
+    isExempt,
+    specialOf: (name) => specialByName.get(name) || null,
+    zoneForRow: primaryZoneOf,
+    /** 主区域之外额外命中的区域（用于行内角标）。 */
+    extraZones(row) {
+      const primary = primaryZoneOf(row);
+      const extras = [];
+      const relegation = relegationZoneOf(row);
+      if (relegation && primary?.id !== relegation.id) extras.push(relegation);
+      return extras;
     },
   };
 }

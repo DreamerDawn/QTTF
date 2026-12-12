@@ -493,6 +493,27 @@ if (leaguesData) {
       }
     }
 
+    // 专属资格（如女子校运区）同样要在名单内，且不能与友班标记冲突
+    if (league.specialQualification !== undefined) {
+      assert(Array.isArray(league.specialQualification), `${label}.specialQualification: 必须为数组`);
+      const roster = new Set((league.standings || []).map((row) => row.team));
+      const friends = new Set(league.friendClass || []);
+      const seen = new Set();
+      for (const item of league.specialQualification || []) {
+        const name = item?.name;
+        assert(name && typeof name === 'string', `${label}.specialQualification: 缺少 name`);
+        assert(!seen.has(name), `${label}.specialQualification: ${name} 重复`);
+        seen.add(name);
+        assert(roster.has(name), `${label}.specialQualification: ${name} 不在 standings 名单内`);
+        assert(!friends.has(name), `${label}.specialQualification: ${name} 同时被标为友班，区域优先级将冲突`);
+        assert(typeof item?.zone === 'string' && item.zone, `${label}.specialQualification.${name}: 缺少 zone 文案`);
+        assert(
+          item?.tone === undefined || ['qualify', 'playoff', 'relegation'].includes(item.tone),
+          `${label}.specialQualification.${name}: tone 非法`,
+        );
+      }
+    }
+
     const zones = league.zones || [];
     uniqueBy(zones, 'id', `${label}.zones`);
     const sorted = [...zones].sort((a, b) => a.from - b.from);

@@ -406,6 +406,19 @@
           "items": { "type": "string" },
           "description": "友班选手：不参与校运（附加赛）资格争夺，校运类区域按本班内部名次顺延"
         },
+        "specialQualification": {
+          "type": "array",
+          "description": "已通过其他途径获得资格的选手（如女子选手）：不占校运名额，但标注专属区域",
+          "items": {
+            "type": "object",
+            "required": ["name", "zone"],
+            "properties": {
+              "name": { "type": "string" },
+              "zone": { "type": "string" },
+              "tone": { "enum": ["qualify", "playoff", "relegation"] }
+            }
+          }
+        },
         "notes": { "type": "string" }
       }
     },

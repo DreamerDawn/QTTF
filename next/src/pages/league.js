@@ -34,6 +34,17 @@ function leagueMatches(league) {
   return (league.rounds || []).flatMap((round) => round.matches || []);
 }
 
+/** 图例：常规区域 + 专属资格区域（如「女子校运区」）。 */
+function legendZones(league) {
+  const base = zoneLegend(league.zones);
+  const specials = (league.specialQualification || []).map((item) => ({
+    id: `special-${item.name}`,
+    name: item.zone,
+    tone: item.tone || 'qualify',
+  }));
+  return [...base, ...specials];
+}
+
 function renderLeague(league, container) {
   const matches = leagueMatches(league);
   const summary = summarizeMatches(matches);
@@ -58,6 +69,14 @@ function renderLeague(league, container) {
     0,
   );
   const originalOrder = [...rows].sort((a, b) => (a.rank || 0) - (b.rank || 0));
+
+  // 区域判定只取决于官方名次，与搜索/排序无关，因此基于完整榜单计算一次
+  const zoneResolver = createLeagueZoneResolver(originalOrder, league.zones, {
+    friendClass: league.friendClass || [],
+    specialQualification: league.specialQualification || [],
+  });
+  const extraZoneBadges = (row) => zoneResolver.extraZones(row).map((zone) =>
+    el('span', { class: `league-zone-badge league-zone-badge--${zone.tone}`, text: zone.name }));
 
   const state = {
     data: originalOrder.slice(),
@@ -91,7 +110,7 @@ function renderLeague(league, container) {
       el(
         'div',
         { class: 'zone-legend' },
-        zoneLegend(league.zones).map((zone) =>
+        legendZones(league).map((zone) =>
           el('span', { class: 'zone-legend__item' }, [
             el('span', { class: `zone-legend__swatch zone-legend__swatch--${zone.tone}` }),
             el('span', { text: zone.name }),
@@ -155,6 +174,8 @@ function renderLeague(league, container) {
           friendSet.has(row.team)
             ? el('span', { class: 'league-friend', text: '友班' })
             : null,
+          // 主区域之外额外命中的区域（如既获专属资格又落在降级区）
+          ...extraZoneBadges(row),
           row.tied ? el('span', { class: 'league-tied', text: '需附加赛' }) : null,
         ]),
     },
@@ -222,10 +243,8 @@ function renderLeague(league, container) {
     }
     empty.hidden = true;
 
-    // 友班选手不参与校运（附加赛）资格争夺：校运类区域按「本班内部名次」顺延，
-    // 降级区仍按绝对名次。
-    const zoneResolver = createLeagueZoneResolver(filtered, league.zones, league.friendClass || []);
-
+    // 友班与已单独获得资格的选手不占校运名额：校运类区域按「本班内部名次」顺延，
+    // 降级区仍按绝对名次（见 createLeagueZoneResolver）。
     const entries = buildZoneAwareRows(filtered, league.zones, {
       zoneForRow: (row) => zoneResolver.zoneForRow(row),
     }).map((entry) => {
