@@ -433,7 +433,12 @@
   transform: var(--glass-composite);
 }
 
-.highlight-card__rail-wrap {
+.highlight-card__head {
+  margin-bottom: var(--space-3);
+}
+
+/* 只有滚动区参与箭头定位，标题不参与 */
+.highlight-card__body {
   position: relative;
 }
 
@@ -663,7 +668,7 @@
   }
 
   .highlight-card {
-    padding: var(--space-2);
+    padding: var(--space-3);
   }
 }
 
