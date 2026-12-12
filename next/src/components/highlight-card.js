@@ -107,19 +107,19 @@ export function createHighlightSection({ variant, eyebrow, title, hint, items })
   rail.addEventListener('scroll', syncNav, { passive: true });
   window.addEventListener('resize', syncNav);
 
-  // 标题与内容同处一张卡内，与首页其它卡片（feature-card、tool-panel）保持一致
+  // 区块标题放在卡片外：这两块是首页的栏目级内容，标题属于栏目而不属于卡片
   const section = el('section', {
     class: `section home-highlights home-highlights--${variant}`,
     'aria-labelledby': `home-highlights-${variant}`,
   }, [
-    el('div', { class: 'highlight-card' }, [
-      el('div', { class: 'highlight-card__head section__header' }, [
-        el('div', {}, [
-          el('p', { class: 'eyebrow', text: eyebrow }),
-          el('h2', { class: 'section__title', id: `home-highlights-${variant}`, text: title }),
-        ]),
-        el('p', { class: 'section__hint', text: hint }),
+    el('div', { class: 'section__header' }, [
+      el('div', {}, [
+        el('p', { class: 'eyebrow', text: eyebrow }),
+        el('h2', { class: 'section__title', id: `home-highlights-${variant}`, text: title }),
       ]),
+      el('p', { class: 'section__hint', text: hint }),
+    ]),
+    el('div', { class: 'highlight-card' }, [
       el('div', { class: 'highlight-card__body' }, [
         rail,
         el('div', { class: 'highlight-card__nav' }, [prev, next]),
