@@ -176,6 +176,10 @@ function formOf(entries, formLength) {
 }
 
 function comparePrimary(a, b) {
+  // 已出赛的一律排在未出赛之前：0 分未出赛不能压过 0 分但已完赛的选手
+  const playedA = a.played > 0 ? 1 : 0;
+  const playedB = b.played > 0 ? 1 : 0;
+  if (playedB !== playedA) return playedB - playedA;
   if (b.points !== a.points) return b.points - a.points;
   if (b.gameDifference !== a.gameDifference) return b.gameDifference - a.gameDifference;
   return b.pointDifference - a.pointDifference;

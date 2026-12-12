@@ -162,6 +162,16 @@ function toolsSection(tools) {
   ]);
 }
 
+/** 首页联赛卡片文案：人数与轮次从数据推导，避免写死后与数据脱节。 */
+function qslSummary(league) {
+  if (!league) return '积分榜与逐轮赛程同步更新。';
+  const players = (league.roster || league.standings || []).length;
+  const rounds = (league.rounds || []).length;
+  if (players && rounds) return `${players} 位选手、${rounds} 轮单循环，积分榜与逐轮赛程同步更新。`;
+  if (players) return `${players} 位选手，积分榜与逐轮赛程同步更新。`;
+  return '积分榜与逐轮赛程同步更新。';
+}
+
 function renderHome(data, container) {
   const { events, leagues, rankings } = data;
   const slides = homeSlides();
@@ -422,7 +432,7 @@ function renderHome(data, container) {
       el('a', { class: 'card card--interactive', href: sitePath('events/league/qsl/') }, [
         el('p', { class: 'eyebrow', text: 'QSL · 顶级联赛' }),
         el('h3', { class: 'card__title mt-2', text: '丘超联赛积分榜' }),
-        el('p', { class: 'card__body mt-2', text: '12 位选手、11 轮单循环，积分榜与逐轮赛程同步更新。' }),
+        el('p', { class: 'card__body mt-2', text: qslSummary(qsl) }),
       ]),
       el('a', { class: 'card card--interactive', href: sitePath('events/league/history/') }, [
         el('p', { class: 'eyebrow', text: 'ARCHIVE · 历史联赛' }),
