@@ -9,7 +9,7 @@ import { el } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { englishSeason } from '../lib/format.js';
 import { currentPath, sitePath } from '../lib/router.js';
-import { findLeagueByRoute, loadLeagues } from '../lib/data.js';
+import { loadLeagueByRoute } from '../lib/data.js';
 import { buildZoneAwareRows, zoneLegend } from '../lib/zones.js';
 import {
   LEAGUE_GAMES,
@@ -359,8 +359,7 @@ async function main() {
   const { container } = mountShell({ activePath: 'events/' });
   container.replaceChildren(loadingState('正在加载联赛积分榜…'));
   try {
-    const leagues = await loadLeagues();
-    const league = findLeagueByRoute(leagues, currentPath());
+    const league = await loadLeagueByRoute(currentPath());
     if (!league) {
       container.replaceChildren(
         emptyState({

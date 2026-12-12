@@ -3,14 +3,13 @@ import { createBadge } from '../components/badge.js';
 import { createBracket } from '../components/bracket.js';
 import { createMatchCard } from '../components/match-card.js';
 import { createTeamMatchCard } from '../components/team-tie.js';
-import { findEventMatch, openMatchFromHash, openMatchWithHash } from '../lib/match-links.js';
-import { participantsSection } from '../components/participants.js';
+import { findEventMatch, openMatchFromHash, openMatchWithHash } from '../lib/match-links.js';import { participantsSection } from '../components/participants.js';
 import { createTable } from '../components/table.js';
 import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
 import { el } from '../lib/dom.js';
 import { currentPath, sitePath } from '../lib/router.js';
-import { findEventByRoute, loadEvents } from '../lib/data.js';
+import { loadEventByRoute } from '../lib/data.js';
 import { eventStats, groupRows, isFixedFourSet } from '../lib/stats.js';
 
 function statCard(value, label) {
@@ -610,8 +609,7 @@ async function main() {
   const { container } = mountShell({ activePath: 'events/' });
   container.replaceChildren(loadingState('正在加载赛事详情…'));
   try {
-    const events = await loadEvents();
-    const event = findEventByRoute(events, currentPath());
+    const event = await loadEventByRoute(currentPath());
     if (!event) {
       setPageTitle('赛事未找到');
       container.replaceChildren(

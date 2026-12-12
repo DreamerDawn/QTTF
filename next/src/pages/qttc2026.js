@@ -8,7 +8,7 @@ import { createTabs } from '../components/tabs.js';
 import { emptyState, loadingState, setError } from '../components/status.js';
 import { el } from '../lib/dom.js';
 import { currentPath, sitePath } from '../lib/router.js';
-import { findEventByRoute, loadEvents } from '../lib/data.js';
+import { loadEventByRoute } from '../lib/data.js';
 
 function dotDate(value) {
   return String(value || '').replaceAll('-', '.');
@@ -811,8 +811,7 @@ async function main() {
   const { container } = mountShell({ activePath: 'events/' });
   container.replaceChildren(loadingState('正在加载 QTTC 2026…'));
   try {
-    const events = await loadEvents();
-    const event = findEventByRoute(events, currentPath());
+    const event = await loadEventByRoute(currentPath());
     if (!event) {
       container.replaceChildren(
         emptyState({

@@ -11,6 +11,8 @@ export function createFooter(site) {
       alt: '',
       width: '28',
       height: '28',
+      loading: 'lazy',
+      decoding: 'async',
       style: 'border-radius:6px',
     }),
     el('span', { text: `${site.site.name} · ${site.site.fullName}` }),

@@ -9,6 +9,10 @@ import { el } from '../lib/dom.js';
 import { createNavigation } from './nav.js';
 import { createFooter } from './footer.js';
 
+/** 独立的小尺寸 favicon，避免把整张 Logo 当图标下载。 */
+const FAVICON = 'QTTF-icon.png';
+const TOUCH_ICON = 'QTTF-touch.png';
+
 function ensureFavicon() {
   let icon = document.querySelector('link[rel="icon"]');
   if (!icon) {
@@ -16,7 +20,16 @@ function ensureFavicon() {
     icon.rel = 'icon';
     document.head.append(icon);
   }
-  icon.href = sitePath(site.site.logo);
+  icon.type = 'image/png';
+  icon.href = sitePath(FAVICON);
+
+  let touch = document.querySelector('link[rel="apple-touch-icon"]');
+  if (!touch) {
+    touch = document.createElement('link');
+    touch.rel = 'apple-touch-icon';
+    document.head.append(touch);
+  }
+  touch.href = sitePath(TOUCH_ICON);
 }
 
 /**

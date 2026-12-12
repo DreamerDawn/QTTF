@@ -4,6 +4,12 @@ import { rootPath, sitePath } from './router.js';
 /** 站点数据很小，静态导入即可在首屏立即渲染导航和页脚。 */
 export const site = siteJson;
 
+/**
+ * 数据加载分两层：
+ * 1) 元信息（赛事/联赛列表、轮次、名单）首屏内联，体积小，保证列表页立即渲染；
+ * 2) 逐场比赛文件按需动态加载，只在打开某场赛事/联赛详情页时拉取，
+ *    避免每个页面都下载全站比赛数据（含逐球日志）。
+ */
 const eventIndexModules = import.meta.glob('../data/events/index.json', {
   eager: true,
   import: 'default',
@@ -12,16 +18,14 @@ const eventModules = import.meta.glob('../data/events/*/event.json', {
   eager: true,
   import: 'default',
 });
-const matchModules = import.meta.glob('../data/events/*/matches/*.json', {
-  eager: true,
+const eventMatchLoaders = import.meta.glob('../data/events/*/matches/*.json', {
   import: 'default',
 });
 const leagueRoundModules = import.meta.glob('../data/leagues/*/rounds.json', {
   eager: true,
   import: 'default',
 });
-const leagueMatchModules = import.meta.glob('../data/leagues/*/matches/*.json', {
-  eager: true,
+const leagueMatchLoaders = import.meta.glob('../data/leagues/*/matches/*.json', {
   import: 'default',
 });
 
@@ -29,12 +33,57 @@ const cache = {
   events: null,
   leagues: null,
   rankings: null,
+  /** 详情页数据按 id 缓存，返回已解析的比赛数组 */
+  eventDetails: new Map(),
+  leagueDetails: new Map(),
 };
 
 export function resetDataCache() {
   cache.events = null;
   cache.leagues = null;
   cache.rankings = null;
+  cache.eventDetails.clear();
+  cache.leagueDetails.clear();
+}
+
+/** 把 event.json 里各阶段的比赛 id 摊平出来（兼容已内联成对象的情况）。 */
+function stageMatchIds(event) {
+  const ids = [];
+  const collect = (stages) => (stages || []).forEach((stage) => {
+    const blocks = stage.type === 'group' ? stage.groups : stage.rounds;
+    (blocks || []).forEach((block) => {
+      (block.matches || []).forEach((match) => {
+        const id = typeof match === 'string' ? match : match?.id;
+        if (id) ids.push(id);
+      });
+    });
+  });
+  collect(event.stages);
+  (event.categories || []).forEach((category) => collect(category.stages));
+  return ids;
+}
+
+/** 取出某个目录下的按需加载器，键为文件名（不含 .json）。 */
+function loadersUnder(modules, prefix) {
+  const map = new Map();
+  Object.entries(modules).forEach(([file, load]) => {
+    if (!file.startsWith(prefix) || !file.endsWith('.json')) return;
+    map.set(file.slice(prefix.length, -'.json'.length), load);
+  });
+  return map;
+}
+
+async function resolveMatches(owner, prefix, ids, modules) {
+  const loaders = loadersUnder(modules, prefix);
+  const unique = [...new Set(ids)];
+  const loaded = await Promise.all(
+    unique.map(async (id) => {
+      const load = loaders.get(id);
+      if (!load) throw new Error(`缺少比赛文件：${prefix}${id}.json（来自 ${owner}）`);
+      return [id, await load()];
+    }),
+  );
+  return new Map(loaded);
 }
 
 function hydrateEvent(event, matchMap) {
@@ -62,25 +111,20 @@ function hydrateEvent(event, matchMap) {
   };
 }
 
+/** 已录入场次：按比赛 id 去重统计（不加载比赛内容，元信息即可）。 */
+export function countRecordedMatches(event) {
+  return new Set(stageMatchIds(event)).size;
+}
+
+/** 元信息层：赛事列表、阶段与比赛 id，不加载比赛内容。 */
 export async function loadEvents() {
   if (!cache.events) {
     const index = eventIndexModules['../data/events/index.json'];
     if (!index) throw new Error('缺少 events/index.json');
-    const matchMap = new Map();
-    const matchOwner = new Map();
-    Object.entries(matchModules).forEach(([file, match]) => {
-      if (!match || !match.id) return;
-      const prev = matchOwner.get(match.id);
-      if (prev) {
-        throw new Error(`比赛 id 跨赛事重复：${match.id}（${prev} / ${file}）`);
-      }
-      matchOwner.set(match.id, file);
-      matchMap.set(match.id, match);
-    });
     const events = (index.events || []).map((entry) => {
       const event = eventModules[`../data/events/${entry.file}`];
       if (!event) throw new Error(`缺少赛事文件：${entry.file}`);
-      return hydrateEvent(event, matchMap);
+      return event;
     });
     cache.events = Promise.resolve({
       schemaVersion: index.schemaVersion,
@@ -91,8 +135,25 @@ export async function loadEvents() {
   return cache.events;
 }
 
-/** 把拆分的轮次文件与比赛文件合并回联赛对象，得到 league.rounds。 */
-function hydrateLeague(league, roundModule, matchMap) {
+/** 详情层：加载指定赛事的全部比赛并回填到阶段里。 */
+export async function loadEventByRoute(route) {
+  const data = await loadEvents();
+  const event = findEventByRoute(data, route);
+  if (!event) return null;
+  if (!cache.eventDetails.has(event.id)) {
+    const promise = resolveMatches(
+      event.id,
+      `../data/events/${event.id}/matches/`,
+      stageMatchIds(event),
+      eventMatchLoaders,
+    ).then((matchMap) => hydrateEvent(event, matchMap));
+    cache.eventDetails.set(event.id, promise);
+  }
+  return cache.eventDetails.get(event.id);
+}
+
+/** 联赛元信息：轮次里保留比赛 id，不加载比赛内容。 */
+function buildLeagueMeta(league, roundModule) {
   const inline = (league.matchweeks || []).map((week, index) => ({
     id: week.id || `week-${index}`,
     label: week.label,
@@ -101,19 +162,7 @@ function hydrateLeague(league, roundModule, matchMap) {
   }));
 
   const raw = roundModule?.rounds;
-  const rounds = Array.isArray(raw) && raw.length
-    ? raw.map((round) => ({
-      ...round,
-      matches: (round.matches || []).map((matchId) => {
-        const match = matchMap.get(matchId);
-        if (!match) {
-          throw new Error(`联赛 ${league.id} 缺少比赛文件：${matchId}`);
-        }
-        return match;
-      }),
-    }))
-    : inline;
-
+  const rounds = Array.isArray(raw) && raw.length ? raw : inline;
   const roster = (league.standings || []).map((row) => row.team).filter(Boolean);
 
   return {
@@ -121,22 +170,14 @@ function hydrateLeague(league, roundModule, matchMap) {
     rounds,
     roster,
     // 逐场数据是否就位：决定展示计算值还是手填快照
-    hasMatchData: rounds.some((round) => (round.matches || []).some((match) => match?.id)),
+    hasMatchData: rounds.some((round) =>
+      (round.matches || []).some((match) => (typeof match === 'string' ? true : Boolean(match?.id)))),
   };
 }
 
 export async function loadLeagues() {
   if (!cache.leagues) {
     cache.leagues = import('../data/leagues.json').then((module) => {
-      const matchMap = new Map();
-      Object.entries(leagueMatchModules).forEach(([file, match]) => {
-        if (!match?.id) return;
-        if (matchMap.has(match.id)) {
-          throw new Error(`联赛比赛 id 重复：${match.id}（${file}）`);
-        }
-        matchMap.set(match.id, match);
-      });
-
       const roundByLeague = new Map();
       Object.entries(leagueRoundModules).forEach(([file, payload]) => {
         const matched = file.match(/\/data\/leagues\/([^/]+)\/rounds\.json$/);
@@ -146,11 +187,41 @@ export async function loadLeagues() {
       return {
         ...module.default,
         leagues: (module.default.leagues || []).map((league) =>
-          hydrateLeague(league, roundByLeague.get(league.id), matchMap)),
+          buildLeagueMeta(league, roundByLeague.get(league.id))),
       };
     });
   }
   return cache.leagues;
+}
+
+/** 联赛详情：加载该联赛的比赛并回填到轮次里。 */
+export async function loadLeagueByRoute(route) {
+  const data = await loadLeagues();
+  const league = findLeagueByRoute(data, route);
+  if (!league) return null;
+  if (!cache.leagueDetails.has(league.id)) {
+    const ids = (league.rounds || []).flatMap((round) =>
+      (round.matches || []).map((match) => (typeof match === 'string' ? match : match?.id)).filter(Boolean));
+    const promise = resolveMatches(
+      league.id,
+      `../data/leagues/${league.id}/matches/`,
+      ids,
+      leagueMatchLoaders,
+    ).then((matchMap) => {
+      const rounds = (league.rounds || []).map((round) => ({
+        ...round,
+        matches: (round.matches || []).map((match) => {
+          if (typeof match !== 'string') return match;
+          const resolved = matchMap.get(match);
+          if (!resolved) throw new Error(`联赛 ${league.id} 缺少比赛文件：${match}`);
+          return resolved;
+        }),
+      }));
+      return { ...league, rounds };
+    });
+    cache.leagueDetails.set(league.id, promise);
+  }
+  return cache.leagueDetails.get(league.id);
 }
 
 export async function loadRankings() {

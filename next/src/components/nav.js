@@ -24,6 +24,7 @@ export function createNavigation(site, activePath) {
         alt: '',
         width: '40',
         height: '40',
+        decoding: 'async',
       }),
       el('span', { class: 'nav__brand-name', text: site.site.name }),
     ],

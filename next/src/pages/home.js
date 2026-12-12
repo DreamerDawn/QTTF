@@ -9,6 +9,7 @@ import { el } from '../lib/dom.js';
 import { englishSeason } from '../lib/format.js';
 import { sitePath } from '../lib/router.js';
 import {
+  countRecordedMatches,
   homeSlides,
   homeTools,
   latestSnapshot,
@@ -30,25 +31,6 @@ function dateRangeTag(event) {
   const start = short(event?.meta?.dateRange?.start);
   const end = short(event?.meta?.dateRange?.end);
   return start && end ? `${start}-${end}` : '';
-}
-
-/** 已录入场次：统计小组赛与淘汰赛的比赛，按 id 去重。 */
-function recordedMatchCount(event) {
-  const seen = new Set();
-  const stages = [
-    ...(event.stages || []),
-    ...((event.categories || []).flatMap((category) => category.stages || [])),
-  ];
-  stages.forEach((stage) => {
-    const blocks = stage.type === 'group' ? stage.groups : stage.rounds;
-    (blocks || []).forEach((block) => {
-      (block.matches || []).forEach((match) => {
-        const id = typeof match === 'string' ? match : match?.id;
-        if (id) seen.add(id);
-      });
-    });
-  });
-  return seen.size;
 }
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -77,7 +59,7 @@ function slideMeta(slide, event) {
   if (!event) return items;
   if (slide.feature !== 'qttc' && slide.feature !== 'xtcf') return items;
   const range = slideDateRange(event);
-  const count = recordedMatchCount(event);
+  const count = countRecordedMatches(event);
   return items.map((item) => {
     if (DATE_CHIP.test(item) && range) return range;
     if (/场已录入$/.test(item)) return `${count} 场已录入`;
