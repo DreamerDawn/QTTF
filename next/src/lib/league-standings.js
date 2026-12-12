@@ -7,6 +7,9 @@ export const LEAGUE_GAMES = 4;
 const STATUS_FINISHED = new Set(['completed', 'draw']);
 const STATUS_PLAYED = new Set(['completed', 'draw', 'default']);
 
+/** 轮空占位名：沿用赛事惯例 players=[选手,'轮空']，轮空方不计入积分榜。 */
+export const BYE_PLACEHOLDER = '轮空';
+
 export function statusOf(match) {
   return String(match?.status || '').toLowerCase();
 }
@@ -101,10 +104,13 @@ export function computeLeagueStandings({
 
   roster.forEach(ensure);
 
-  const usable = matches.filter((match) => Array.isArray(match?.players) && match.players.length === 2);
+  const usable = matches.filter(
+    (match) => Array.isArray(match?.players) && match.players.length === 2 && statusOf(match) !== 'bye',
+  );
 
   usable.forEach((match) => {
     const [a, b] = match.players;
+    if (a === BYE_PLACEHOLDER || b === BYE_PLACEHOLDER) return;
     const rowA = ensure(a);
     const rowB = ensure(b);
     if (!isCountedMatch(match)) return;
@@ -248,9 +254,14 @@ function breakTie(group, history, seedOf) {
   return sorted.map((row) => ({ ...row, tied: stillTied }));
 }
 
-/** 从名单中取出全部比赛（用于场次数与状态汇总）。 */
+/** 从名单中取出全部比赛（用于场次数与状态汇总）；轮空场次不计入总数。 */
 export function summarizeMatches(matches = []) {
-  const list = matches.filter((match) => Array.isArray(match?.players) && match.players.length === 2);
+  const list = matches.filter(
+    (match) =>
+      Array.isArray(match?.players)
+      && match.players.length === 2
+      && statusOf(match) !== 'bye',
+  );
   const finished = list.filter(isFinishedMatch).length;
   const scheduled = list.filter((match) => statusOf(match) === 'scheduled').length;
   return { total: list.length, finished, scheduled, pending: list.length - finished };
