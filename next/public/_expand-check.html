@@ -47,12 +47,18 @@
 
   frame.addEventListener('load', async () => {
     try {
-      for (let i = 0; i < 40; i += 1) {
-        if (frame.contentDocument.querySelector('.league-table tbody tr')) break;
-        await wait(150);
+      let table = null;
+      for (let i = 0; i < 120; i += 1) {
+        table = frame.contentDocument.querySelector('.league-table');
+        if (table) break;
+        await wait(200);
       }
       const doc = frame.contentDocument;
       const view = frame.contentWindow;
+      if (!table) {
+        line('NO_TABLE', `等待 24s 仍无表格 | 标题=${doc.title} | 正文=${doc.body.innerText.replace(/\s+/g, ' ').slice(0, 100)}`);
+        return;
+      }
 
       line('BEFORE', snapshot(doc, view, '展开前'));
 
