@@ -1416,6 +1416,15 @@
     z-index: 2;
   }
 
+  /* 积分列固定在右侧：首屏就能看到名次、选手和积分 */
+  .data-table.league-table th.is-points,
+  .data-table.league-table td.is-points {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    box-shadow: inset 1px 0 0 var(--border);
+  }
+
   /* 固定列需要不透明底色；表格整体改为实色，避免滚动时透出内容 */
   .table-card:has(.league-table) {
     background: var(--surface);
