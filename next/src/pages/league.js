@@ -101,6 +101,12 @@ function renderLeague(league, container) {
   const panelTitle = el('h3', { class: 'player-schedule__title', id: 'player-schedule-title' });
   const panelMeta = el('p', { class: 'player-schedule__meta' });
   const panelRail = el('div', { class: 'player-schedule__rail', tabindex: '0' });
+  // 溢出时的滑动提示：让人一眼知道这一排可以横向拖动
+  const panelHint = el('p', { class: 'player-schedule__hint', hidden: '' });
+  // 翻页按钮：手势不稳时的保底操作
+  const panelPrev = el('button', { class: 'player-schedule__nav-btn', type: 'button', 'aria-label': '上一场', text: '‹' });
+  const panelNext = el('button', { class: 'player-schedule__nav-btn', type: 'button', 'aria-label': '下一场', text: '›' });
+  const panelNav = el('div', { class: 'player-schedule__nav' }, [panelPrev, panelNext]);
   const panelClose = el('button', {
     class: 'btn btn--ghost btn--small',
     type: 'button',
@@ -114,10 +120,34 @@ function renderLeague(league, container) {
   }, [
     el('div', { class: 'player-schedule__head' }, [
       el('div', {}, [panelMeta, panelTitle]),
-      panelClose,
+      el('div', { class: 'player-schedule__actions' }, [panelNav, panelClose]),
     ]),
     panelRail,
+    panelHint,
   ]);
+
+  const syncPanelHint = (count) => {
+    const overflowing = panelRail.scrollWidth - panelRail.clientWidth > 8;
+    panelHint.hidden = !overflowing;
+    panelHint.textContent = overflowing ? `← 左右滑动或点按箭头查看全部 ${count} 场 →` : '';
+    panelNav.hidden = !overflowing;
+  };
+
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const scrollPanel = (direction) => {
+    const step = Math.max(200, panelRail.clientWidth * 0.8) * direction;
+    panelRail.scrollBy({
+      left: step,
+      behavior: reduceMotion?.matches ? 'auto' : 'smooth',
+    });
+  };
+  panelPrev.addEventListener('click', () => scrollPanel(-1));
+  panelNext.addEventListener('click', () => scrollPanel(1));
+  panelRail.addEventListener('scroll', () => {
+    const max = panelRail.scrollWidth - panelRail.clientWidth;
+    panelPrev.disabled = panelRail.scrollLeft <= 4;
+    panelNext.disabled = panelRail.scrollLeft >= max - 4;
+  }, { passive: true });
 
   const markRow = (tr, on) => {
     if (!tr) return;
@@ -167,6 +197,9 @@ function renderLeague(league, container) {
     }
 
     playerPanel.hidden = false;
+    syncPanelHint(list.length);
+    window.addEventListener('resize', () => syncPanelHint(list.length), { once: true });
+
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     playerPanel.scrollIntoView({
       block: 'nearest',

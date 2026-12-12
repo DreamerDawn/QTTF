@@ -1775,7 +1775,9 @@
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-control);
   background: var(--surface-subtle);
-  overflow: hidden;
+  /* clip 而非 hidden：hidden 会让面板变成"可滚动但没内容可滚"的容器，
+     触屏手势很容被它吃掉；clip 只裁剪绘制，不参与滚动链 */
+  overflow: clip;
   scroll-margin-top: calc(var(--nav-height) + var(--space-3));
 }
 
@@ -1807,10 +1809,9 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px;
-  /* 与首页精选卡片一致：proximity 吸附，触屏交给原生滚动 */
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 2px;
-  -webkit-overflow-scrolling: touch;
+  /* 不吸附：卡片宽度接近容器宽度时，短距离滑动会被吸回原位，
+     触屏上看起来就像"滑不动" */
+  scroll-snap-type: none;
   scrollbar-width: thin;
   overscroll-behavior-inline: contain;
 }
@@ -1822,7 +1823,6 @@
 
 .player-schedule__rail .match-card {
   flex: 0 0 clamp(15rem, 26vw, 18rem);
-  scroll-snap-align: start;
 }
 
 .player-schedule__empty {
@@ -1832,17 +1832,72 @@
   font-size: var(--text-sm);
 }
 
+.player-schedule__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.player-schedule__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.player-schedule__nav {
+  display: flex;
+  gap: 4px;
+}
+
+.player-schedule__nav-btn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  place-items: center;
+  cursor: pointer;
+}
+
+.player-schedule__nav-btn:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.player-schedule__nav-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/*
+ * 触屏专项：iOS 上滚动容器内的 backdrop-filter / transform 会让横向手势失效，
+ * 这里把赛程卡片降级为实色，确保面板能拖动。
+ */
 @media (hover: none), (pointer: coarse) {
   .player-schedule__rail {
     scroll-snap-type: none;
   }
+
+  .player-schedule__rail .match-card {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+    box-shadow: none;
+  }
 }
 
-/* 竖屏：卡片略窄以露出下一张，提示可横向滑动 */
+/* 竖屏：卡片明显窄于容器，露出下一张，让"可以横向滑"一眼可见 */
 @media (width <= 560px) {
   .player-schedule__rail .match-card {
-    flex: 0 0 min(84vw, 17rem);
-    scroll-snap-align: none;
+    flex: 0 0 min(72vw, 15rem);
   }
 }
 
