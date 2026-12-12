@@ -1757,12 +1757,25 @@
   background: var(--accent-soft);
 }
 
+/*
+ * 积分榜区块是单列 grid，grid 项默认 min-width: auto。
+ * 展开面板里的横向卡片会把这一列的宽度撑到几千像素，
+ * 连带把 .table-card 撑宽 —— 而积分榜的窄屏样式依赖容器查询，
+ * 容器一变宽就会切回桌面表格。所以整列都必须允许收缩。
+ */
+.league-standings > * {
+  min-width: 0;
+}
+
 .player-schedule {
   margin-top: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-3);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-control);
   background: var(--surface-subtle);
+  overflow: hidden;
   scroll-margin-top: calc(var(--nav-height) + var(--space-3));
 }
 
@@ -1789,6 +1802,8 @@
   display: flex;
   flex-wrap: nowrap;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px;
