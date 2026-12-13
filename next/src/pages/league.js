@@ -451,31 +451,48 @@ function renderLeague(league, container) {
   const rounds = (league.rounds || []).filter(
     (round) => Array.isArray(round.matches) && round.matches.length > 0,
   );
+
+  // 默认展示「最近一个已有完赛结果的轮次」，没有完赛时不筛选
+  const isFinishedMatch = (match) =>
+    ['completed', 'draw'].includes(String(match?.status || '').toLowerCase());
+  const roundsWithResults = rounds.filter((round) => (round.matches || []).some(isFinishedMatch));
+  const defaultRoundId = roundsWithResults.length
+    ? roundsWithResults[roundsWithResults.length - 1].id
+    : 'all';
+
+  const scheduleBody = el('div', {
+    class: 'league-matchweeks__body',
+    id: 'league-matchweeks-body',
+  });
+
   const scheduleSection = el('section', {
     class: 'section league-matchweeks',
     'aria-labelledby': 'league-matchweeks-title',
   });
-  scheduleSection.append(
-    el('div', { class: 'section__header' }, [
-      el('div', {}, [
-        el('p', { class: 'eyebrow', text: 'Schedule & Results' }),
-        el('h2', {
-          class: 'section__title',
-          id: 'league-matchweeks-title',
-          text: '逐周赛程与赛况',
-        }),
-      ]),
-      el('p', {
-        class: 'section__hint',
-        text: rounds.length
-          ? `${rounds.length} 轮 · ${summary.total} 场 · 已完成 ${summary.finished} 场`
-          : '赛程与比分待录入',
+
+  const scheduleHint = el('p', {
+    class: 'section__hint',
+    text: rounds.length
+      ? `${rounds.length} 轮 · ${summary.total} 场 · 已完成 ${summary.finished} 场`
+      : '赛程与比分待录入',
+  });
+  const scheduleAside = el('div', { class: 'section__aside' }, [scheduleHint]);
+
+  const scheduleHeader = el('div', { class: 'section__header' }, [
+    el('div', {}, [
+      el('p', { class: 'eyebrow', text: 'Schedule & Results' }),
+      el('h2', {
+        class: 'section__title',
+        id: 'league-matchweeks-title',
+        text: '逐周赛程与赛况',
       }),
     ]),
-  );
+    scheduleAside,
+  ]);
+  scheduleSection.append(scheduleHeader);
 
   if (rounds.length === 0) {
-    scheduleSection.append(
+    scheduleBody.append(
       emptyState({
         title: '赛程数据待录入',
         text: '逐场赛程与比分录入后，将按轮次显示比赛卡片，并自动重算上方积分榜。',
@@ -503,13 +520,31 @@ function renderLeague(league, container) {
         { id: 'all', label: '全部' },
         ...rounds.map((round) => ({ id: round.id, label: round.label })),
       ],
-      initial: 'all',
+      initial: defaultRoundId,
       label: '联赛轮次切换',
       onChange: renderRound,
     });
-    scheduleSection.append(tabs.element, grid);
-    renderRound('all');
+    scheduleBody.append(tabs.element, grid);
+    renderRound(defaultRoundId);
+
+    // 收起 / 展开整块赛程
+    const toggle = el('button', {
+      class: 'btn btn--ghost btn--small',
+      type: 'button',
+      'aria-controls': 'league-matchweeks-body',
+      'aria-expanded': 'true',
+      text: '收起',
+    });
+    const setCollapsed = (collapsed) => {
+      scheduleBody.hidden = collapsed;
+      toggle.textContent = collapsed ? '展开' : '收起';
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+    };
+    toggle.addEventListener('click', () => setCollapsed(!scheduleBody.hidden));
+    scheduleAside.append(toggle);
   }
+
+  scheduleSection.append(scheduleBody);
 
   const notes = el('section', { class: 'section' }, [
     el('div', { class: 'section__header' }, [
