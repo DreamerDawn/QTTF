@@ -3,14 +3,14 @@
   "number": 16,
   "order": 1,
   "players": [
-    "殳晟欢",
-    "郭慕晗"
+    "郭慕晗",
+    "轮空"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "bye",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": null
+    "note": "郭慕晗 本轮轮空"
   }
 }

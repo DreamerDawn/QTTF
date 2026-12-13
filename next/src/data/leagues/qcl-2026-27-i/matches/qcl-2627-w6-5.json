@@ -3,14 +3,14 @@
   "number": 30,
   "order": 5,
   "players": [
-    "甘梓辰",
-    "轮空"
+    "周乾渊",
+    "唐近尧"
   ],
   "winner": null,
-  "status": "bye",
+  "status": "scheduled",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": "甘梓辰 本轮轮空"
+    "note": null
   }
 }

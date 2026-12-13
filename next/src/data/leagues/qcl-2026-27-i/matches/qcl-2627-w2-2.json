@@ -3,14 +3,14 @@
   "number": 7,
   "order": 2,
   "players": [
-    "胡雅文",
-    "轮空"
+    "郭慕晗",
+    "王续成"
   ],
   "winner": null,
-  "status": "bye",
+  "status": "scheduled",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": "胡雅文 本轮轮空"
+    "note": null
   }
 }

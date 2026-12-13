@@ -3,14 +3,14 @@
   "number": 38,
   "order": 3,
   "players": [
-    "王续成",
-    "轮空"
+    "刘函宇",
+    "郭慕晗"
   ],
   "winner": null,
-  "status": "bye",
+  "status": "scheduled",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": "王续成 本轮轮空"
+    "note": null
   }
 }

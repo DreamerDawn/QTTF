@@ -3,14 +3,14 @@
   "number": 6,
   "order": 1,
   "players": [
-    "殳晟欢",
-    "甘梓辰"
+    "杨梓隽",
+    "轮空"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "bye",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": null
+    "note": "杨梓隽 本轮轮空"
   }
 }

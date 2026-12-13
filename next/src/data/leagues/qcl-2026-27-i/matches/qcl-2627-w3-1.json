@@ -3,14 +3,14 @@
   "number": 11,
   "order": 1,
   "players": [
-    "殳晟欢",
-    "胡雅文"
+    "刘函宇",
+    "轮空"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "bye",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": null
+    "note": "刘函宇 本轮轮空"
   }
 }

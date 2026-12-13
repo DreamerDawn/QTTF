@@ -4,13 +4,13 @@
   "order": 4,
   "players": [
     "郭慕晗",
-    "轮空"
+    "殳晟欢"
   ],
   "winner": null,
-  "status": "bye",
+  "status": "scheduled",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": "郭慕晗 本轮轮空"
+    "note": null
   }
 }

@@ -3,14 +3,14 @@
   "number": 31,
   "order": 1,
   "players": [
-    "殳晟欢",
-    "唐近尧"
+    "唐近尧",
+    "轮空"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "bye",
   "flags": [],
   "detail": {
     "sets": [],
-    "note": null
+    "note": "唐近尧 本轮轮空"
   }
 }
