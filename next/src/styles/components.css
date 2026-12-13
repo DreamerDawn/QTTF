@@ -1453,6 +1453,10 @@
   }
 
   .data-table.league-table tbody tr.zone-banner td {
+    /* 区域名固定在最左侧：横向滑动查看各列时，「校运区」等标签不会跟着滑走 */
+    position: sticky;
+    left: 0;
+    z-index: 3;
     padding: 5px 8px;
     background: var(--surface-subtle);
     font-size: 0.6875rem;
