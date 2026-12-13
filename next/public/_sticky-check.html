@@ -11,10 +11,12 @@
 </style>
 </head>
 <body>
-  <iframe id="frame" src="./events/league/qsl/?v=sticky1"></iframe>
+  <iframe id="frame"></iframe>
   <div id="out"><div>测量中…</div></div>
 <script>
   const frame = document.getElementById('frame');
+  // 每次都用唯一 URL，避免命中缓存拿到旧样式表
+  frame.src = `./events/league/qsl/?v=${Date.now()}`;
   const out = document.getElementById('out');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const line = (label, text) => {
