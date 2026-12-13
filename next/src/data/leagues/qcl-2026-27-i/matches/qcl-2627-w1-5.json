@@ -6,11 +6,33 @@
     "王续成",
     "杨梓隽"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "杨梓隽",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 5
+      },
+      {
+        "pointsWon": 6,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-09-21",
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }

@@ -7,10 +7,32 @@
     "甘梓辰"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "draw",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 7
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 9
+      }
+    ],
+    "playedAt": "2026-09-27",
     "note": null
+  },
+  "score": {
+    "gamesWon": 2,
+    "gamesLost": 2
   }
 }

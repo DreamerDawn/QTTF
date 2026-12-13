@@ -6,11 +6,33 @@
     "唐近尧",
     "郭慕晗"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "唐近尧",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 6
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 5
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 4
+      },
+      {
+        "pointsWon": 12,
+        "pointsLost": 10
+      }
+    ],
+    "playedAt": "2026-09-21",
     "note": null
+  },
+  "score": {
+    "gamesWon": 4,
+    "gamesLost": 0
   }
 }

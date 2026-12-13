@@ -6,11 +6,33 @@
     "周乾渊",
     "殳晟欢"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "殳晟欢",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 4,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 9
+      },
+      {
+        "pointsWon": 10,
+        "pointsLost": 12
+      },
+      {
+        "pointsWon": 7,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-10-20",
     "note": null
+  },
+  "score": {
+    "gamesWon": 1,
+    "gamesLost": 3
   }
 }

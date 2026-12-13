@@ -6,11 +6,33 @@
     "殳晟欢",
     "刘函宇"
   ],
-  "winner": null,
-  "status": "scheduled",
+  "winner": "刘函宇",
+  "status": "completed",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 7,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 8,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      }
+    ],
+    "playedAt": "2026-09-27",
     "note": null
+  },
+  "score": {
+    "gamesWon": 0,
+    "gamesLost": 4
   }
 }

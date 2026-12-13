@@ -7,10 +7,32 @@
     "周乾渊"
   ],
   "winner": null,
-  "status": "scheduled",
+  "status": "draw",
   "flags": [],
   "detail": {
-    "sets": [],
+    "sets": [
+      {
+        "pointsWon": 11,
+        "pointsLost": 8
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 9,
+        "pointsLost": 11
+      },
+      {
+        "pointsWon": 11,
+        "pointsLost": 4
+      }
+    ],
+    "playedAt": "2026-09-20",
     "note": null
+  },
+  "score": {
+    "gamesWon": 2,
+    "gamesLost": 2
   }
 }
