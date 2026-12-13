@@ -1463,10 +1463,13 @@
    * 区域名固定在最左侧：横向滑动查看各列时，「校运区」等标签不会跟着滑走。
    * 必须用单元格内的 span 做 sticky —— 单元格本身占满整行宽度，
    * sticky 无法在自身盒子里继续位移，钉不住。
+   *
+   * left 取标签的天然缩进（4px 区域色条 + 8px 内边距）：如果写 0，
+   * 标签要先跟内容滑 12px 才被钉住，看起来就是「轻微位移」。
    */
   .data-table.league-table tbody tr.zone-banner .zone-banner__label {
     position: sticky;
-    left: 0;
+    left: 12px;
     display: inline-block;
   }
 
