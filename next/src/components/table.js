@@ -61,8 +61,10 @@ export function createTable({
       tr.append(
         el('td', {
           colspan: String(columns.length),
-          text: entry.zone.name,
-        }),
+        }, [
+          // 标签单独包一层：横向滚动时用 sticky 把它钉在左侧
+          el('span', { class: 'zone-banner__label', text: entry.zone.name }),
+        ]),
       );
       tbody.append(tr);
       return;

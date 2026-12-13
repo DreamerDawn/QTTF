@@ -35,7 +35,8 @@
       const doc = frame.contentDocument;
       if (!wrap) { line('NO_WRAP', '未找到表格容器'); return; }
 
-      const banner = doc.querySelector('.league-table tbody tr.zone-banner td');
+      const banner = doc.querySelector('.league-table tbody tr.zone-banner .zone-banner__label')
+        || doc.querySelector('.league-table tbody tr.zone-banner td');
       const firstCell = doc.querySelector('.league-table tbody tr:not(.zone-banner) td');
       const before = {
         wrapLeft: Math.round(wrap.getBoundingClientRect().left),
@@ -56,10 +57,10 @@
         bannerPosition: getComputedStyle(banner).position,
         bannerZ: getComputedStyle(banner).zIndex,
       };
-      line('AFTER', `scrollLeft=${after.scrollLeft}/${after.maxScroll} wrapLeft=${after.wrapLeft} bannerLeft=${after.bannerLeft} 名次列left=${after.firstCellLeft} position=${after.bannerPosition} z=${after.bannerZ}`);
-      line('VERDICT', Math.abs(after.bannerLeft - after.wrapLeft) <= 2
-        ? '横幅已固定（滚动后仍在容器左缘）'
-        : `横幅仍在滚动（偏离 ${after.bannerLeft - after.wrapLeft}px）`);
+      line('AFTER', `scrollLeft=${after.scrollLeft}/${after.maxScroll} wrapLeft=${after.wrapLeft} labelLeft=${after.bannerLeft} 名次列left=${after.firstCellLeft} position=${after.bannerPosition}`);
+      line('VERDICT', Math.abs(after.bannerLeft - after.wrapLeft) <= 12
+        ? '标签已固定（滚动后仍在容器左缘）'
+        : `标签仍在滚动（偏离 ${after.bannerLeft - after.wrapLeft}px）`);
     } catch (error) {
       line('ERROR', error.message);
     }

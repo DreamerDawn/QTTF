@@ -1453,14 +1453,21 @@
   }
 
   .data-table.league-table tbody tr.zone-banner td {
-    /* 区域名固定在最左侧：横向滑动查看各列时，「校运区」等标签不会跟着滑走 */
-    position: sticky;
-    left: 0;
-    z-index: 3;
     padding: 5px 8px;
     background: var(--surface-subtle);
     font-size: 0.6875rem;
     font-weight: 700;
+  }
+
+  /*
+   * 区域名固定在最左侧：横向滑动查看各列时，「校运区」等标签不会跟着滑走。
+   * 必须用单元格内的 span 做 sticky —— 单元格本身占满整行宽度，
+   * sticky 无法在自身盒子里继续位移，钉不住。
+   */
+  .data-table.league-table tbody tr.zone-banner .zone-banner__label {
+    position: sticky;
+    left: 0;
+    display: inline-block;
   }
 
   .data-table.league-table .rank-chip {
