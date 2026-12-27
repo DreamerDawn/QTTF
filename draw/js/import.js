@@ -278,21 +278,23 @@
   /* ==================== 文件读取入口 ==================== */
 
   /**
+   * 读取一个 File（.csv/.txt/.xlsx）→ 二维数组（供分组表/比赛记录导入复用）
+   * @returns {Promise<Array<Array>>}
+   */
+  function readRows(file) {
+    var name = (file.name || '').toLowerCase();
+    if (/\.xlsx$/.test(name)) {
+      return file.arrayBuffer().then(readXlsx);
+    }
+    return file.text().then(parseCsv);
+  }
+
+  /**
    * 读取一个 File（.csv/.txt/.xlsx）→ entries
    * @returns {Promise<{entries, notes}>}
    */
   function readFile(file, eventType) {
-    var name = (file.name || '').toLowerCase();
-    if (/\.xlsx$/.test(name)) {
-      return file.arrayBuffer().then(function (ab) {
-        return readXlsx(ab);
-      }).then(function (rows) {
-        return rowsToEntries(rows, eventType);
-      });
-    }
-    /* CSV / TXT */
-    return file.text().then(function (txt) {
-      var rows = parseCsv(txt);
+    return readRows(file).then(function (rows) {
       return rowsToEntries(rows, eventType);
     });
   }
@@ -300,6 +302,7 @@
   TT.Import = {
     parseCsv: parseCsv,
     readXlsx: readXlsx,
+    readRows: readRows,
     rowsToEntries: rowsToEntries,
     readFile: readFile,
     FIELD_ALIASES: FIELD_ALIASES

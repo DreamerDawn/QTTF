@@ -58,9 +58,12 @@
         var content = isNum
           ? '<v>' + v + '</v>'
           : '<is><t xml:space="preserve">' + esc(v) + '</t></is>';
-        cells += '<cell r="' + (ri + 1) + '" s="' + styleIdx + '">' + content + '</cell>';
+        /* OOXML 的单元格标签必须是 <c>，坐标必须带列字母（如 A1）；
+           字符串用 t="inlineStr" 标明内联字符串。 */
+        cells += '<c r="' + colName(ci + 1) + (ri + 1) + '" s="' + styleIdx + '"' +
+          (isNum ? '' : ' t="inlineStr"') + '>' + content + '</c>';
       }
-      return '<row r="' + (ri + 1) + '"' + (ri === 0 ? ' ht="1"' : '') + '>' + cells + '</row>';
+      return '<row r="' + (ri + 1) + '"' + (ri === 0 ? ' ht="22" customHeight="1"' : '') + '>' + cells + '</row>';
     }).join('');
 
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

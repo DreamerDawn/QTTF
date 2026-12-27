@@ -435,7 +435,11 @@
           nameA: null, nameB: null
         } : null,
         qualifiers: ctx.bracket.qualifiers.map(function (q) {
-          return { entryId: q.entryId, name: q.name, groupIndex: q.groupIndex, groupLabel: q.groupLabel, rank: q.rank, label: q.label, slot: q.slot };
+          return {
+            entryId: q.entryId, name: q.name, groupIndex: q.groupIndex, groupLabel: q.groupLabel,
+            rank: q.rank, label: q.label, slot: q.slot,
+            points: q.points == null ? null : q.points
+          };
         })
       } : null,
       notices: ctx.notices || []

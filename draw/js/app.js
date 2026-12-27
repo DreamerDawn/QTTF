@@ -29,7 +29,8 @@
     anim: { queue: [], cursor: 0, done: 0, busy: false, landedMap: {}, keepQualified: {} },
     ko: { events: [], cursor: 0, done: 0, busy: false, landed: {} },
     koSeed: null,
-    autoPlay: false
+    autoPlay: false,
+    imported: null         /* 导入小组赛的来源/包（刷新后恢复用） */
   };
 
   var STORE_KEY = 'tt-draw-state-v1';
@@ -72,6 +73,7 @@
       });
       actions.appendChild(b);
     });
+    back.classList.toggle('is-wide', !!opt.wide);
     back.hidden = false;
     return back;
   }
@@ -117,6 +119,11 @@
           renderCourt();
           renderQueue();
         }
+        if (S.imported) showImportedSummary();
+      } else if (!S.imported) {
+        noticeList($('drawNotices'), [{
+          text: '还没有小组赛结果：可在上方导入已有小组赛（分组表 + 比赛记录），或回到第②步开始抽签。'
+        }]);
       }
     }
     if (n === 4) {
@@ -516,14 +523,17 @@
     });
 
     var cur = q[S.anim.cursor];
-    $('queueHint').textContent = cur
-      ? '轮到：' + util.entryName(cur.entry) + (cur.seedRank != null ? '（种子 ' + cur.seedRank + '）' : '')
-      : '全部抽取完成';
+    $('queueHint').textContent = S.imported
+      ? '当前为导入结果，落位已锁定；可改出线名次后生成淘汰赛'
+      : (cur
+        ? '轮到：' + util.entryName(cur.entry) + (cur.seedRank != null ? '（种子 ' + cur.seedRank + '）' : '')
+        : '全部抽取完成');
     var startBtn = $('btnStartDraw');
     if (startBtn) {
-      startBtn.disabled = S.anim.busy || !cur;
-      startBtn.textContent = (q.length && S.anim.done >= q.length) ? '已全部抽取'
-        : (S.anim.done ? '继续抽签' : '开始抽签');
+      startBtn.disabled = S.anim.busy || !cur || !!S.imported;
+      startBtn.textContent = S.imported ? '导入结果'
+        : ((q.length && S.anim.done >= q.length) ? '已全部抽取'
+          : (S.anim.done ? '继续抽签' : '开始抽签'));
     }
   }
 
@@ -583,6 +593,28 @@
       if (!v || !v.entry) return;
       v.entry.qualified = v.qualRank != null;
       v.entry.qualRank = v.qualRank != null ? v.qualRank : null;
+    });
+    syncImportedPackage();
+  }
+
+  /** 导入结果中手动改过出线名次后，把 package 内的 qualRank 一起更新（刷新后不丢改动） */
+  function syncImportedPackage() {
+    if (!S.imported || !S.imported.package || !S.anim || !S.anim.landedMap) return;
+    var rankById = {};
+    Object.keys(S.anim.landedMap).forEach(function (k) {
+      var v = S.anim.landedMap[k];
+      if (!v || !v.entry) return;
+      rankById[v.entry.id] = v.qualRank == null ? null : v.qualRank;
+    });
+    (S.imported.package.groups || []).forEach(function (g) {
+      (g.members || []).forEach(function (m) {
+        if (Object.prototype.hasOwnProperty.call(rankById, m.id)) m.qualRank = rankById[m.id];
+      });
+    });
+    (S.imported.package.standings || []).forEach(function (st) {
+      (st.rows || []).forEach(function (r) {
+        if (Object.prototype.hasOwnProperty.call(rankById, r.entryId)) r.qualRank = rankById[r.entryId];
+      });
     });
   }
 
@@ -1370,7 +1402,13 @@
         groupSeed: S.groupResult ? S.groupResult.seed : null,
         bracketTitle: S.bracketTitle,
         bracketSub: S.bracketSub,
-        step: S.step
+        step: S.step,
+        imported: S.imported ? {
+          source: S.imported.source || null,
+          importedAt: S.imported.importedAt || null,
+          mode: S.imported.mode || null,
+          package: S.imported.package
+        } : null
       };
       localStorage.setItem(STORE_KEY, JSON.stringify(snap));
     } catch (e) { /* 忽略配额错误 */ }
@@ -1388,17 +1426,308 @@
       S.seedText = snap.seedText || '';
       S.bracketTitle = snap.bracketTitle || '淘汰赛签表';
       S.bracketSub = snap.bracketSub || '';
-      /* 兼容旧存档：若档位在数学上不可能（超出第 1 层容量），就退回“自动分档”，
-         避免用户一进来就被必然的容量冲突卡住。 */
-      var n = S.entries.length;
-      var sizes = TT.groupSizes(n, TT.util.clamp(S.config.groupCount || 1, 1, 32));
-      var cap1 = sizes.length;
-      var tier1Count = S.entries.filter(function (e) { return e.tier === 1; }).length;
-      if (tier1Count > cap1) {
-        S.entries.forEach(function (e) { if (e.tier === 1) e.tier = null; });
+      S.imported = null;
+
+      /* 导入的小组赛：重建 groupResult / 落位 / 队列，刷新不丢 */
+      if (snap.imported && snap.imported.package) {
+        try {
+          var built = TT.ImportGroups.buildGroupResult(snap.imported.package);
+          S.imported = {
+            source: snap.imported.source || snap.imported.package.source || {},
+            importedAt: snap.imported.importedAt || '',
+            mode: snap.imported.mode || snap.imported.package.sourceMode || 'auto',
+            warnings: (snap.imported.package.notices || []).slice(),
+            package: snap.imported.package
+          };
+          S.eventType = built.config.eventType;
+          S.entries = built.entries;
+          S.config = built.config;
+          S.groupResult = built.groupResult;
+          S.bracket = null;
+          resetAnimState();
+          S.anim.landedMap = built.landedMap;
+          S.anim.queue = buildQueue();
+          S.anim.queue.forEach(function (item) { item.landed = true; });
+          S.anim.cursor = S.anim.queue.length;
+          S.anim.done = S.anim.queue.length;
+        } catch (e) {
+          S.imported = null;
+          S.groupResult = null;
+        }
+      }
+
+      if (!S.imported) {
+        /* 兼容旧存档：若档位在数学上不可能（超出第 1 层容量），就退回“自动分档”，
+           避免用户一进来就被必然的容量冲突卡住。 */
+        var n = S.entries.length;
+        var sizes = TT.groupSizes(n, TT.util.clamp(S.config.groupCount || 1, 1, 32));
+        var cap1 = sizes.length;
+        var tier1Count = S.entries.filter(function (e) { return e.tier === 1; }).length;
+        if (tier1Count > cap1) {
+          S.entries.forEach(function (e) { if (e.tier === 1) e.tier = null; });
+        }
       }
       return true;
     } catch (e) { return false; }
+  }
+
+  /* ==================== 导入已有小组赛 ==================== */
+
+  function importSourceText(source) {
+    source = source || {};
+    var bits = [];
+    if (source.groupFile) bits.push('抽签表：' + source.groupFile);
+    if (source.matchFile) bits.push('比赛记录：' + source.matchFile);
+    return bits.length ? bits.join('；') : '文件导入';
+  }
+
+  function updateImportUI() {
+    var on = !!S.imported;
+    var clearBtn = $('btnImportClear');
+    if (clearBtn) clearBtn.disabled = !on;
+    ['btnSkipAnim', 'btnReplay'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.disabled = on;
+    });
+    var startBtn = $('btnStartDraw');
+    if (startBtn && on) startBtn.disabled = true;
+    var status = $('importStatus');
+    if (status) {
+      status.textContent = on
+        ? '当前小组赛：导入结果（' + importSourceText(S.imported.source) + '）'
+        : '当前小组赛：未导入';
+    }
+  }
+
+  function showImportedSummary() {
+    var items = [];
+    if (S.imported && S.groupResult) {
+      items.push({
+        text: '当前小组赛为导入结果（' + importSourceText(S.imported.source) + '）；共 ' +
+          S.groupResult.groups.length + ' 组 / ' + S.entries.length + ' 个参赛单元。'
+      });
+      (S.imported.package.notices || []).forEach(function (w) {
+        items.push({ kind: 'warn', text: w });
+      });
+    }
+    noticeList($('drawNotices'), items);
+  }
+
+  /** 把导入 package 应用为当前小组赛结果（替换现有结果） */
+  function applyImportedPackage(pkg, mode) {
+    var built = TT.ImportGroups.buildGroupResult(pkg);
+    S.imported = {
+      source: pkg.source || {},
+      importedAt: new Date().toISOString(),
+      mode: mode || pkg.sourceMode || 'auto',
+      warnings: (pkg.notices || []).slice(),
+      package: pkg
+    };
+    S.eventType = built.config.eventType;
+    S.entries = built.entries;
+    S.config = built.config;
+    S.seedText = '';
+    S.groupResult = built.groupResult;
+    S.bracket = null;
+    S.koSeed = null;
+    resetAnimState();
+    S.ko = { events: [], cursor: 0, done: 0, busy: false, landed: {} };
+    S.anim.landedMap = built.landedMap;
+    S.anim.queue = buildQueue();
+    S.anim.queue.forEach(function (item) { item.landed = true; });
+    S.anim.cursor = S.anim.queue.length;
+    S.anim.done = S.anim.queue.length;
+
+    /* 同步第①/②步界面 */
+    qsa('#segEventType button').forEach(function (b) {
+      b.classList.toggle('is-on', b.dataset.v === S.eventType);
+    });
+    $('igEventType').value = S.eventType;
+    $('igQual').value = S.config.qualifiersPerGroup;
+    renderEntries();
+    refreshConfigView();
+
+    goStep(3);
+    renderCourt();
+    renderQueue();
+    showImportedSummary();
+    updateImportUI();
+    $('drawWho').textContent = '小组赛已导入';
+    $('drawWhere').textContent = '名次已按导入结果预填；可调整出线名次后生成淘汰赛签表';
+    saveState();
+    toast('已导入已有小组赛（' + S.entries.length + ' 个参赛单元 / ' + S.groupResult.groups.length + ' 组）');
+  }
+
+  /** 清除导入结果（保留名单与配置），回到普通现场抽签状态 */
+  function clearImportedData() {
+    S.entries.forEach(function (e) {
+      delete e.qualRank;
+      delete e.qualified;
+      delete e.slot;
+    });
+    S.imported = null;
+    S.groupResult = null;
+    S.bracket = null;
+    S.koSeed = null;
+    resetAnimState();
+    S.ko = { events: [], cursor: 0, done: 0, busy: false, landed: {} };
+    if ($('drawCourt')) $('drawCourt').innerHTML = '';
+    if ($('drawNotices')) $('drawNotices').innerHTML = '';
+    if ($('queueList')) $('queueList').innerHTML = '';
+    if ($('queueCount')) $('queueCount').textContent = '0 / 0';
+    if ($('queueHint')) $('queueHint').textContent = '按你在名单里给出的顺序，逐人点击抽取';
+    if ($('btnStartDraw')) $('btnStartDraw').disabled = true;
+    updateImportUI();
+  }
+
+  function showImportErrors(errors, notices) {
+    errors = errors || [];
+    notices = notices || [];
+    var items = [];
+    errors.forEach(function (t) { items.push({ kind: 'error', text: t }); });
+    notices.forEach(function (t) { items.push({ kind: 'warn', text: t }); });
+    noticeList($('igNotices'), items);
+    var html = '';
+    if (errors.length) {
+      html += '<div class="notice error"><span class="ico">✕</span><div class="body"><b>校验未通过（' +
+        errors.length + ' 项），未应用</b>' + errors.map(function (t) {
+          return '<div>' + escapeHtml(t) + '</div>';
+        }).join('') + '</div></div>';
+    }
+    if (notices.length) {
+      html += '<div class="notice warn"><span class="ico">!</span><div class="body">' +
+        notices.slice(0, 30).map(function (t) { return '<div>' + escapeHtml(t) + '</div>'; }).join('') +
+        (notices.length > 30 ? '<div>… 另有 ' + (notices.length - 30) + ' 条提示</div>' : '') + '</div></div>';
+    }
+    openModal({
+      title: '导入校验未通过（' + errors.length + ' 项）',
+      html: html || '<p class="muted">没有可显示的信息。</p>',
+      actions: [{ label: '关闭', primary: true }]
+    });
+  }
+
+  function openImportPreview(pkg) {
+    var html = '';
+    html += '<p class="muted" style="margin:0 0 8px">' + escapeHtml(importSourceText(pkg.source)) +
+      '｜' + (pkg.eventType === 'doubles' ? '双打' : '单打') + '｜' + pkg.groups.length +
+      ' 组｜每组出线 ' + pkg.qualifiersPerGroup + ' 人｜签名 ' + escapeHtml(String(pkg.seed)) + '</p>';
+    html += '<div class="import-preview-scroll">';
+    (pkg.notices || []).forEach(function (t) {
+      html += '<div class="notice warn"><span class="ico">!</span><div class="body">' + escapeHtml(t) + '</div></div>';
+    });
+    (pkg.standings || []).forEach(function (s) {
+      html += '<h4 class="import-group-title">' + escapeHtml(s.label) + ' 组 <span class="muted">（出线名次来源：' +
+        (s.qualSource === 'table' ? '抽签表标记' : '比赛记录') + '）</span></h4>';
+      html += '<div class="table-wrap"><table class="grid import-preview-table"><thead><tr>' +
+        '<th>名次</th><th>选手 / 组合</th><th>已赛</th><th>胜</th><th>负</th><th>净胜局</th><th>净胜分</th>' +
+        '<th>抽签表标记</th><th>最终出线</th></tr></thead><tbody>';
+      s.rows.forEach(function (r) {
+        html += '<tr' + (r.qualRank != null ? ' class="is-qual"' : '') + '>' +
+          '<td>' + r.rank + '</td>' +
+          '<td>' + escapeHtml(r.name) + '</td>' +
+          '<td>' + r.played + '</td>' +
+          '<td>' + r.win + '</td>' +
+          '<td>' + r.loss + '</td>' +
+          '<td>' + r.setDiff + '</td>' +
+          '<td>' + r.pointDiff + '</td>' +
+          '<td>' + (r.tableQualRank != null ? ('第 ' + r.tableQualRank) : '—') + '</td>' +
+          '<td>' + (r.qualRank != null ? ('第 ' + r.qualRank + ' 出线') : '—') + '</td>' +
+          '</tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+    html += '</div>';
+
+    openModal({
+      title: '导入预览：' + (pkg.eventType === 'doubles' ? '双打' : '单打') + ' · ' +
+        pkg.groups.length + ' 组 · 每组出线 ' + pkg.qualifiersPerGroup + ' 人',
+      html: html,
+      wide: true,
+      actions: [
+        { label: '取消' },
+        { label: '应用导入', primary: true, onClick: function () { applyImportedPackage(pkg, pkg.sourceMode); } }
+      ]
+    });
+  }
+
+  function doImportPreview() {
+    var gf = $('igGroupFile').files && $('igGroupFile').files[0];
+    var mf = $('igMatchFile').files && $('igMatchFile').files[0];
+    if (!gf) { toast('请先选择小组赛抽签表'); $('igGroupFile').click(); return; }
+    var eventType = $('igEventType').value === 'doubles' ? 'doubles' : 'singles';
+    var qVal = Number($('igQual').value);
+    var q = isFinite(qVal) && qVal >= 1 ? Math.floor(qVal) : 2;
+    var mode = $('igSource').value;
+    var source = {
+      groupFile: gf.name,
+      matchFile: mf ? mf.name : '',
+      mode: mode
+    };
+    noticeList($('igNotices'), [{ text: '正在校验并计算小组排名…' }]);
+
+    TT.ImportGroups.readGroupFile(gf, { eventType: eventType }).then(function (gres) {
+      if (!gres.ok) return { ok: false, errors: gres.errors, notices: gres.notices };
+      var matchP = mf ? TT.ImportGroups.readMatchFile(mf) : Promise.resolve(null);
+      return matchP.then(function (mres) {
+        return TT.ImportGroups.computePackage(gres, mres, {
+          qualifiersPerGroup: q,
+          sourceMode: mode,
+          source: source
+        });
+      });
+    }).then(function (cp) {
+      if (!cp) return;
+      if (!cp.ok) { showImportErrors(cp.errors, cp.notices); return; }
+      var items = [];
+      (cp.notices || []).forEach(function (t) { items.push({ kind: 'warn', text: t }); });
+      var count = cp.package.groups.reduce(function (n, g) { return n + g.members.length; }, 0);
+      if (!items.length) items.push({ text: '校验通过：' + cp.package.groups.length + ' 组 / ' + count + ' 个参赛单元。' });
+      noticeList($('igNotices'), items);
+      openImportPreview(cp.package);
+    }).catch(function (e) {
+      showImportErrors(['预览失败：' + (e && e.message ? e.message : e)], []);
+    });
+  }
+
+  function handleGroupFileChange() {
+    var f = $('igGroupFile').files && $('igGroupFile').files[0];
+    $('igGroupFileName').textContent = f ? f.name : '未选择';
+    if (!f) return;
+    if (/\.(json|txt)$/i.test(f.name)) {
+      f.text().then(function (txt) {
+        var t = String(txt || '').replace(/^\ufeff/, '').trim();
+        if (t.charAt(0) !== '{' && t.charAt(0) !== '[') return;
+        try {
+          var pk = TT.ImportGroups.peekGroupJson(JSON.parse(t));
+          if (pk.eventType) $('igEventType').value = pk.eventType;
+          if (pk.qualifiersPerGroup) $('igQual').value = pk.qualifiersPerGroup;
+        } catch (e) { /* 预览时会给出 JSON 解析错误 */ }
+      }).catch(function () {});
+    }
+  }
+
+  function handleMatchFileChange() {
+    var f = $('igMatchFile').files && $('igMatchFile').files[0];
+    $('igMatchFileName').textContent = f ? f.name : '未选择（可选）';
+  }
+
+  /** 抽签前拦截：已有导入结果时先确认是否丢弃 */
+  function requestGroupDraw(isRedraw) {
+    if (S.imported) {
+      openModal({
+        title: '丢弃导入结果并重新抽签',
+        message: '当前小组赛来自导入。继续将丢弃导入的小组赛，并按当前名单/配置现场重新抽签（名单保留）。',
+        actions: [
+          { label: '取消' },
+          { label: '丢弃导入并抽签', primary: true, onClick: function () {
+            clearImportedData();
+            doDraw(isRedraw);
+          } }
+        ]
+      });
+      return;
+    }
+    doDraw(isRedraw);
   }
 
   /* ==================== 事件绑定 ==================== */
@@ -1408,7 +1737,7 @@
     qsa('.step-chip').forEach(function (c) {
       on(c, 'click', function () {
         var k = Number(c.dataset.step);
-        if (k === 3 && !S.groupResult) { toast('请先在「比赛设置」里开始抽签'); return; }
+        /* 第③步允许在尚无小组结果时打开：顶部有“导入已有小组赛”入口 */
         if (k === 4 && !S.bracket) {
           if (!S.groupResult) { toast('请先完成小组抽签'); return; }
           buildBracket(); return;
@@ -1424,6 +1753,7 @@
         qsa('#segEventType button').forEach(function (x) { x.classList.remove('is-on'); });
         b.classList.add('is-on');
         $('cfgTiers').value = S.config.tierCount;
+        if ($('igEventType')) $('igEventType').value = S.eventType;
         renderEntries();
         toast('已切换为' + (S.eventType === 'doubles' ? '双打' : '单打'));
       });
@@ -1507,7 +1837,43 @@
       refreshConfigView();
     });
     on($('btnBack1'), 'click', function () { goStep(1); });
-    on($('btnDoDraw'), 'click', function () { doDraw(false); });
+    on($('btnDoDraw'), 'click', function () { requestGroupDraw(false); });
+    on($('btnGoImport'), 'click', function () {
+      goStep(3);
+      var card = $('importGroupsCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    /* 导入已有小组赛 */
+    on($('igGroupFile'), 'change', handleGroupFileChange);
+    on($('igMatchFile'), 'change', handleMatchFileChange);
+    on($('btnImportPreview'), 'click', doImportPreview);
+    on($('btnImportClear'), 'click', function () {
+      if (!S.imported) { toast('当前没有导入结果可清除'); return; }
+      openModal({
+        title: '清除导入结果',
+        message: '将清除当前导入的小组赛（名单保留），回到比赛设置后可重新现场抽签。',
+        actions: [
+          { label: '取消' },
+          { label: '确认清除', primary: true, onClick: function () {
+            clearImportedData();
+            goStep(2);
+            saveState();
+            toast('已清除导入的小组赛，名单保留');
+          } }
+        ]
+      });
+    });
+    on($('btnImportGroupTpl'), 'click', function () {
+      TT.Export.downloadText('\ufeff' + TT.Export.toCsv(TT.ImportGroups.groupTemplateRows()),
+        '小组赛分组表模板.csv', 'text/csv');
+      toast('已下载分组表模板（CSV）');
+    });
+    on($('btnImportMatchTpl'), 'click', function () {
+      TT.Export.downloadText('\ufeff' + TT.Export.toCsv(TT.ImportGroups.matchTemplateRows()),
+        '比赛记录模板.csv', 'text/csv');
+      toast('已下载比赛记录模板（CSV）');
+    });
 
     /* ③ 抽签 */
     on($('btnSkipAnim'), 'click', skipAnim);
@@ -1610,6 +1976,7 @@
     });
 
     on($('btnRedraw'), 'click', function () {
+      if (S.imported) { requestGroupDraw(true); return; }
       openModal({
         title: '整体重抽',
         message: '将按当前配置重新生成完整合规分组（不是局部替换），然后重新逐人抽取。',
@@ -1816,7 +2183,14 @@
     renderEntries();
     bindAll();
     refreshConfigView();
+    $('igEventType').value = S.eventType;
+    $('igQual').value = S.config.qualifiersPerGroup;
+    updateImportUI();
     goStep(1);
+    if (S.imported) {
+      /* 刷新后恢复时，让用户直接看到导入的小组赛结果 */
+      goStep(3);
+    }
 
     /* JSON 预览按需刷新 */
     setInterval(function () {
@@ -1839,7 +2213,10 @@
     buildBracket: buildBracket,
     goStep: goStep,
     renderEntries: renderEntries,
-    payload: payloadNow
+    payload: payloadNow,
+    applyImportedPackage: applyImportedPackage,
+    clearImportedData: clearImportedData,
+    previewImport: doImportPreview
   };
 
 })();
