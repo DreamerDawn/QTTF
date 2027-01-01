@@ -143,6 +143,7 @@
         <div class="field"><label>档位数</label><input type="number" id="cfgTiers" min="1" max="16" value="4"></div>
         <div class="field"><label>签名（开发者选项）</label><input type="text" id="cfgSeedText" placeholder="留空 = 每次随机"></div>
         <div class="field"><label>&nbsp;</label><button type="button" class="btn btn-primary" id="btnDoDraw">开始抽签 →</button></div>
+        <div class="field"><label>&nbsp;</label><button type="button" class="btn" id="btnGoImport">导入已有小组赛 →</button></div>
       </div>
 
       <div class="notice-list" id="cfgNotices"></div>
@@ -161,6 +162,51 @@
 
   <!-- ==================== ③ 小组抽签 ==================== -->
   <section class="panel" id="panel3">
+    <div class="card" id="importGroupsCard">
+      <div class="card-head">
+        <h2>导入已有小组赛 <span class="tag">IMPORT GROUP STAGE</span></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="btnImportGroupTpl">下载分组表模板</button>
+          <button type="button" class="btn btn-sm" id="btnImportMatchTpl">下载比赛记录模板</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnImportClear" disabled>清除导入</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:0">
+        上传过去的小组赛分组表 + 比赛记录，自动计算小组排名并预填出线名次，然后直接生成淘汰赛签表。
+        支持 JSON 与 CSV / XLSX；导入后仍可手动调整出线名次。
+      </p>
+      <div class="io-grid">
+        <div class="io-card">
+          <h4>① 小组赛抽签表 <span class="muted">必选</span></h4>
+          <p>JSON（抽签器导出的“小组赛数据”或全量数据）或 CSV / XLSX（列：小组、位置、参赛名、球员1、球员2、积分…）。</p>
+          <input type="file" id="igGroupFile" accept=".json,.csv,.txt,.xlsx">
+          <div class="import-file-name muted" id="igGroupFileName">未选择</div>
+        </div>
+        <div class="io-card">
+          <h4>② 比赛记录 <span class="muted">可选</span></h4>
+          <p>QTTF <code>matchdata.json</code>（matchData.groupStage）或 CSV / XLSX（列：组别、选手A、选手B、比分、胜者、局分、状态）。留空则使用抽签表自带出线标记。</p>
+          <input type="file" id="igMatchFile" accept=".json,.csv,.txt,.xlsx">
+          <div class="import-file-name muted" id="igMatchFileName">未选择（可选）</div>
+        </div>
+      </div>
+      <div class="cfg-grid" style="margin-top:12px">
+        <div class="field"><label>比赛类型</label>
+          <select id="igEventType"><option value="singles">单打</option><option value="doubles">双打</option></select>
+        </div>
+        <div class="field"><label>每组出线人数</label><input type="number" id="igQual" min="1" max="8" value="2"></div>
+        <div class="field"><label>出线名次来源</label>
+          <select id="igSource">
+            <option value="auto">比赛记录优先（无记录时用表格标记）</option>
+            <option value="matches">一律按比赛记录计算</option>
+            <option value="table">一律用抽签表标记</option>
+          </select>
+        </div>
+        <div class="field"><label>&nbsp;</label><button type="button" class="btn btn-primary" id="btnImportPreview">校验并预览</button></div>
+      </div>
+      <div class="notice-list" id="igNotices"></div>
+      <p class="hint" id="importStatus">当前小组赛：未导入</p>
+    </div>
+
     <div class="card">
       <div class="card-head">
         <h2>③ 小组赛抽签 <span class="tag">GROUP DRAW</span></h2>
@@ -219,7 +265,7 @@
       <div class="draw-layout">
         <aside class="draw-queue">
           <div class="queue-head"><b>抽签顺序</b><span class="muted" id="koCount">0 / 0</span></div>
-          <div class="queue-hint" id="koHint">出线名次优先 → 同名义内按赛前种子排名</div>
+          <div class="queue-hint" id="koHint">出线名次优先 → 同名次内按积分从高到低</div>
           <div class="queue-list" id="koQueue"></div>
         </aside>
 
@@ -321,7 +367,8 @@
       <div class="card-head"><h2>规则说明 <span class="tag">RULES</span></h2></div>
       <div style="font-size:13px;color:var(--text-2);line-height:1.75">
         <p><b>小组赛</b>：组间人数差最多 1 人，多出的人放在靠后小组并给出提示。前 <i>seedCount</i> 个种子按蛇形/锚点分布到各组 1 号位（多于小组数时进入第 2 层，跨 1–2 档），高序种子优先占据靠前小组。非种子按档位从高到低逐档抽入小组空位，<b>同档回避</b>（同一档的单元不在同组）；档位容量不足时会明确报出冲突原因，不会静默放宽。同一随机签名必得同一结果。</p>
-        <p><b>淘汰赛</b>：签表大小为 ≥ 出线总人数的最小 2 的幂，不足位置为轮空。小组第一落位：A1 固定 1 号位（顶部）、B1 固定签表末端（底部），C1 及以后按种子序抽入中段/1 4 区锚点（ITTF 阶梯：1 上、2 下、3/4 中段、5–8 四分区、9–16 八分区）。小组第二及以后抽入剩余位置，<b>同组出线者必在不同半区</b>，出线人数 >2 时尽量分散到不同 1/4 区。轮空按“小组第一种子序优先 → 1/4 区均匀”分配，轮空位显式标注“轮空”。含<b>三四名决赛</b>。</p>
+        <p><b>淘汰赛</b>：签表大小为 ≥ 出线总人数的最小 2 的幂，不足位置为轮空。<b>抽签顺序：出线名次（小组第 1 → 第 2…）优先，同名次内按积分从高到低；积分相同则保持原顺序</b>。小组第一落位：A1 固定 1 号位（顶部）、B1 固定签表末端（底部），C1 及以后按签位锚点抽入中段/1/4 区锚点（ITTF 阶梯：1 上、2 下、3/4 中段、5–8 四分区、9–16 八分区）。小组第二及以后抽入剩余位置，<b>同组出线者必在不同半区</b>；因此每组最多 2 人出线，超过 2 人时会明确报错。同组尽量分散到不同 1/4 区（软约束）。轮空按“抽签顺序靠前优先 → 1/4 区均匀”分配，轮空位显式标注“轮空”。含<b>三四名决赛</b>。</p>
+        <p><b>导入已有小组赛</b>：支持上传过去的小组赛分组表（JSON / CSV / XLSX）与比赛记录（QTTF <code>matchdata.json</code> 或 CSV / XLSX）。小组排名按“胜场降序 → 负场升序 → 净胜局降序 → 净胜分降序 → 相互战绩 → 姓名兜底”计算，只统计已完成的比赛；弃赛/取消/未完成会跳过并提示。出线名次可按比赛记录计算，也可改用抽签表里的“出线名次”标记。</p>
         <p><b>导出</b>：签表为 A4 横向树状图，场次号保留，时间与球台留空占位；双打单元格显示“姓名A / 姓名B”。PDF 走浏览器原生打印（矢量文字，中文不乱码）；PNG 为 SVG 栅格化，可选 2×/3×/4×；Excel 为原生 OOXML，含四张工作表；JSON 为稳定 schema。</p>
       </div>
     </div>
@@ -353,6 +400,7 @@
 <script src="js/xlsx-writer.js"></script>
 <script src="js/export.js"></script>
 <script src="js/import.js"></script>
+<script src="js/import-groups.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

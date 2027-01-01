@@ -1,0 +1,201 @@
+{
+  "schema": "table-tennis-draw/groups",
+  "schemaVersion": "1.1.0",
+  "generatedAt": "2026-12-28T00:00:00.000Z",
+  "generator": "tt-draw",
+  "eventType": "singles",
+  "config": {
+    "groupCount": 2,
+    "groupSize": 4,
+    "qualifiersPerGroup": 2,
+    "seedCount": 2,
+    "tierCount": 4
+  },
+  "randomSeed": 3803911604,
+  "entries": [
+    {
+      "id": "e1",
+      "name": "甲一",
+      "players": [
+        "甲一"
+      ],
+      "rank": 1,
+      "seedRank": 1,
+      "tier": 1,
+      "groupPoints": 2000,
+      "remark": ""
+    },
+    {
+      "id": "e2",
+      "name": "甲二",
+      "players": [
+        "甲二"
+      ],
+      "rank": 2,
+      "seedRank": 2,
+      "tier": 1,
+      "groupPoints": 1900,
+      "remark": ""
+    },
+    {
+      "id": "e3",
+      "name": "甲三",
+      "players": [
+        "甲三"
+      ],
+      "rank": 3,
+      "seedRank": null,
+      "tier": 2,
+      "groupPoints": 1800,
+      "remark": ""
+    },
+    {
+      "id": "e4",
+      "name": "甲四",
+      "players": [
+        "甲四"
+      ],
+      "rank": 4,
+      "seedRank": null,
+      "tier": 2,
+      "groupPoints": 1700,
+      "remark": ""
+    },
+    {
+      "id": "e5",
+      "name": "乙一",
+      "players": [
+        "乙一"
+      ],
+      "rank": 5,
+      "seedRank": null,
+      "tier": 3,
+      "groupPoints": 1600,
+      "remark": ""
+    },
+    {
+      "id": "e6",
+      "name": "乙二",
+      "players": [
+        "乙二"
+      ],
+      "rank": 6,
+      "seedRank": null,
+      "tier": 3,
+      "groupPoints": 1500,
+      "remark": ""
+    },
+    {
+      "id": "e7",
+      "name": "乙三",
+      "players": [
+        "乙三"
+      ],
+      "rank": 7,
+      "seedRank": null,
+      "tier": 4,
+      "groupPoints": 1400,
+      "remark": ""
+    },
+    {
+      "id": "e8",
+      "name": "乙四",
+      "players": [
+        "乙四"
+      ],
+      "rank": 8,
+      "seedRank": null,
+      "tier": 4,
+      "groupPoints": 1300,
+      "remark": ""
+    }
+  ],
+  "groups": [
+    {
+      "index": 0,
+      "label": "A",
+      "size": 4,
+      "members": [
+        {
+          "slot": 1,
+          "entryId": "e1",
+          "name": "甲一",
+          "seedRank": 1,
+          "tier": 1,
+          "qualRank": 1
+        },
+        {
+          "slot": 2,
+          "entryId": "e3",
+          "name": "甲三",
+          "seedRank": null,
+          "tier": 2,
+          "qualRank": 2
+        },
+        {
+          "slot": 3,
+          "entryId": "e6",
+          "name": "乙二",
+          "seedRank": null,
+          "tier": 3,
+          "qualRank": null
+        },
+        {
+          "slot": 4,
+          "entryId": "e7",
+          "name": "乙三",
+          "seedRank": null,
+          "tier": 4,
+          "qualRank": null
+        }
+      ],
+      "picks": [
+        "e1",
+        "e3"
+      ]
+    },
+    {
+      "index": 1,
+      "label": "B",
+      "size": 4,
+      "members": [
+        {
+          "slot": 1,
+          "entryId": "e2",
+          "name": "甲二",
+          "seedRank": 2,
+          "tier": 1,
+          "qualRank": 1
+        },
+        {
+          "slot": 2,
+          "entryId": "e4",
+          "name": "甲四",
+          "seedRank": null,
+          "tier": 2,
+          "qualRank": 2
+        },
+        {
+          "slot": 3,
+          "entryId": "e5",
+          "name": "乙一",
+          "seedRank": null,
+          "tier": 3,
+          "qualRank": null
+        },
+        {
+          "slot": 4,
+          "entryId": "e8",
+          "name": "乙四",
+          "seedRank": null,
+          "tier": 4,
+          "qualRank": null
+        }
+      ],
+      "picks": [
+        "e2",
+        "e4"
+      ]
+    }
+  ]
+}

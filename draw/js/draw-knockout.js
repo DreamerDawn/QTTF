@@ -3,8 +3,9 @@
  *
  * 抽签顺序（决定“谁先落位”）
  *   出线名次（小组第 1 出线 → 第 2 出线 …）
- *   → 同一名次内按赛前种子排名（seedRank 升序，无种子序者靠后）
- *   → 再按录入排名 rank → 再按小组序
+ *   → 同一名次内按积分（groupPoints 降序，积分高者靠前；无积分者靠后）
+ *   → 仍相同则保持稳定顺序（沿用 groups 的原有顺序）
+ *   注意：seedRank / 录入 rank 不再参与抽签顺序，只用于展示与定档。
  *
  * 落位规则（延续 ITTF 惯例，既有随机性又保证强弱均匀）
  *   第 1 位            固定“上半区顶部”（1 号位）
@@ -16,6 +17,7 @@
  *
  * 硬约束
  *   同一小组的两名出线者不得落在同一半区；同组尽量分散到不同 1/4 区（软约束）。
+ *   每组出线人数最多 2 人：>2 时数学上无法让同组两人不同半区，直接返回明确错误。
  *
  * 轮空
  *   轮空给“抽签顺序最靠前的 byeCount 位”（即头号种子）的对手位，
@@ -110,7 +112,12 @@
     return '1/' + count + ' 决赛';
   }
 
-  function seedVal(x) { return x == null ? Infinity : x; }
+  /** 积分比较用：数值；缺失/非法统一视作 -Infinity（排在最后） */
+  function pointsVal(x) {
+    if (x == null || x === '') return -Infinity;
+    var n = Number(x);
+    return isFinite(n) ? n : -Infinity;
+  }
 
   /* ==================== 主流程 ==================== */
 
@@ -132,6 +139,18 @@
     var notices = [];
     var errors = [];
     var picks = opt.picks || null;
+
+    /* ---------- 0) 出线名额与半区回避的可行性 ----------
+       半区回避要求同组任意两人分属不同半区，因此每组最多只能有 2 人出线。
+       q > 2 时是数学上无解，提前明确报错，避免落到最后的完整性复核才失败。 */
+    if (q > 2) {
+      return {
+        ok: false,
+        errors: ['同组半区回避要求每组最多 2 人出线；当前每组出线 ' + q +
+          ' 人，无法满足。请把每组出线人数改为 2 人或更少后再生成签表。'],
+        notices: notices, seed: rng.seed
+      };
+    }
 
     /* ---------- 0) 出线名单：以手动勾选为准 ---------- */
     var qualifiers = [];
@@ -180,6 +199,7 @@
           seedRank: m.seedRank != null ? m.seedRank : null,
           rankField: m.rank != null ? m.rank : null,
           tier: m.tier != null ? m.tier : null,
+          points: m.groupPoints == null ? null : m.groupPoints,
           slot: null,
           seat: null,
           band: null,
@@ -210,14 +230,15 @@
         (P - byeCount) + ' 人进行首轮。');
     }
 
-    /* ---------- 抽签顺序：出线名次 → 赛前种子排名 → 录入排名 → 小组序 ---------- */
+    /* ---------- 抽签顺序：出线名次 → 积分降序 → 稳定顺序 ----------
+       按用户口径：“A 高于 B ⇔ A 在小组内排名高于 B，或二者同为小组第 k 但 A 的积分高于 B”。
+       seedRank / 录入 rank / 小组序都不再是判据；Array.prototype.sort 在现代浏览器与
+       Node 中均为稳定排序，相等时保持 qualifiers 的原顺序（即 groups + 出线顺序）。 */
     var order = qualifiers.slice().sort(function (a, b) {
       if (a.rank !== b.rank) return a.rank - b.rank;
-      var as = seedVal(a.seedRank), bs = seedVal(b.seedRank);
-      if (as !== bs) return as - bs;
-      var ar = seedVal(a.rankField), br = seedVal(b.rankField);
-      if (ar !== br) return ar - br;
-      return a.groupIndex - b.groupIndex;
+      var ap = pointsVal(a.points), bp = pointsVal(b.points);
+      if (ap !== bp) return bp - ap;          /* 积分高者靠前；都缺省时为 0 */
+      return 0;
     });
 
     /* ---------- 位置容器 ---------- */
